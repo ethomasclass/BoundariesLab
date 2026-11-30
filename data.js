@@ -43,9 +43,10 @@ const STOPS = [
     bgLabel: { a: "Night city, one half orange and one half white" },
     heading: "The border that disappeared, and didn't",
     story: [
-      "From 1961 to 1989, a guarded wall split Berlin, and a fortified [[militarized boundary]] split Germany in two.",
-      "Germany reunified in 1990, and the line stopped being a border. Yet from space at night, the old East still glows a different color, because its street lamps are different. Incomes and voting patterns still differ on each side too.",
-      "A border that no longer exists but can still be seen on the landscape is a [[relic boundary]]."
+      "Walk down Bernauer Strasse in Berlin today and look at your feet. A double row of cobblestones runs across the street, over the sidewalk, and under cafe tables. It traces where the Berlin Wall once stood.",
+      "From 1961 to 1989, a guarded wall split Berlin, and a fortified [[militarized boundary]] split Germany in two. At least 140 people died at the Berlin Wall trying to cross it.",
+      "Germany reunified in 1990, and the line stopped being a border. Yet from space at night, the old East still glows a different color, because its street lamps are different. Incomes and voting patterns still differ on each side too. Some Germans call this leftover gap the “wall in the head.”",
+      "A border that no longer exists but can still be seen on the landscape is a [[relic boundary]]. Relic boundaries are a reminder that a line can shape people long after the guards go home."
     ],
     terms: {
       "militarized boundary": "A heavily guarded border that discourages people from crossing.",
@@ -54,7 +55,8 @@ const STOPS = [
     facts: [["1961", "The Berlin Wall goes up"], ["1989", "The Wall falls"], ["15 → ~75", "Border walls in the world, 1989 to 2020 (AMSCO)"]],
     voices: [
       { id: "lena", name: "Lena", age: 16, side: "One city", where: "Berlin, Germany", img: "img/portrait_s0_lena.webp",
-        quote: "My grandparents grew up a few streets apart, on opposite sides of the Wall. They still argue about which side had better bread." }
+        quote: "My grandparents grew up a few streets apart, on opposite sides of the Wall. They still argue about which side had better bread.",
+        more: ["Oma says in the East you waited ten years for a car. Opa says in the West you couldn't afford one anyway.", "On my phone it's all one Berlin. But when my class rode bikes along the old Wall path, you could still tell when you crossed. The buildings change. Even the traffic lights have a different little man."] }
     ],
     hq: { surface: 1, pressure: "Low", source: "Cultural mismatch", note: "Quiet today, with aftershocks: the economic gap still follows the old line." },
     think: "How can a boundary that no longer exists still shape the landscape?"
@@ -69,9 +71,11 @@ const STOPS = [
     bgLabel: { a: "High Andes pass, survey camp, stone marker", b: "Aerial view of the southern Andes", c: "The pass at dusk, seismograph tent" },
     heading: "One sentence, two borders",
     story: [
-      "The 1881 treaty put the border on the Andes' “highest crests that divide the waters.” Mountains are a [[physical geographic boundary]], and because almost no one lived there yet, this was an [[antecedent boundary]].",
-      "In the far south, the highest peaks and the watershed (the line where rivers split toward different oceans) don't line up, and no one had mapped the land. Argentina said the line meant the highest peaks. Chile said it meant the watershed. The same sentence pointed to two different borders: a [[definitional boundary dispute]].",
-      "A British arbitration in 1902 split the difference, giving the border the form of a [[physical consequent boundary]] along the mountains. In 1904, the two countries placed a statue of Christ on a mountain pass as a symbol of peace."
+      "Picture a surveyor in Patagonia in the 1890s, boots soaked, compass in hand. The treaty tells him to follow the highest crests that divide the waters. The tallest peak is behind him. But the stream at his feet is flowing the wrong way.",
+      "The 1881 treaty put the border on the Andes’ “highest crests that divide the waters.” Mountains are a [[physical geographic boundary]], and because almost no one lived there yet, this was an [[antecedent boundary]].",
+      "In the far south, the highest peaks and the watershed (the line where rivers split toward different oceans) don’t line up, and no one had mapped the land. Argentina said the line meant the highest peaks. Chile said it meant the watershed. The same sentence pointed to two different borders: a [[definitional boundary dispute]].",
+      "Both countries bought warships and talked about war. Instead, they asked Britain’s king to decide. His team sent surveyors to walk the valleys, and the 1902 award split the disputed land, giving the border the form of a [[physical consequent boundary]] along the mountains. In 1904, the two countries placed a statue of Christ on a mountain pass as a symbol of peace.",
+      "The fight over words was not completely over. In 1978, the two countries came close to war over three small islands in the Beagle Channel. A mediator sent by the Pope stepped in, and a 1984 treaty finally settled it."
     ],
     terms: {
       "physical geographic boundary": "A boundary formed by a natural barrier such as an ocean, desert, or mountain range.",
@@ -82,9 +86,11 @@ const STOPS = [
     facts: [["1881", "Treaty puts the line on the Andes crests"], ["1902", "British arbitration settles most of it"], ["1978", "Near war over Beagle Channel islands; papal mediation ends it in 1984"]],
     voices: [
       { id: "camila", name: "Camila", age: 16, side: "Side A", where: "Punta Arenas, Chile", img: "img/portrait_s1_camila.webp",
-        quote: "My grandfather says the treaty told everyone where the line was. The mountains disagreed." },
+        quote: "My grandfather says the treaty told everyone where the line was. The mountains disagreed.",
+        more: ["He was a sailor in 1978. He says the navy ships sat in the channel for weeks, guns ready, waiting for an order that never came.", "Now we drive to Argentina for vacation. The mountains are the same on both sides. Only the flags change."] },
       { id: "tomas", name: "Tomás", age: 16, side: "Side B", where: "Ushuaia, Argentina", img: "img/portrait_s1_tomas.webp",
-        quote: "We studied the same treaty sentence in school. We just learned a different answer." }
+        quote: "We studied the same treaty sentence in school. We just learned a different answer.",
+        more: ["In my textbook, the map of the far south has a different line than the one in Camila's.", "My dad says the islands were never worth a war. My grandmother says they were never worth losing. They both voted for the peace treaty in 1984."] }
     ],
     map: {
       grid: [
@@ -149,9 +155,11 @@ const STOPS = [
     bgLabel: { a: "Savanna near Kilimanjaro, straight line of survey posts", b: "Overhead: 1884 conference table with a map of Africa", c: "Lesotho highlands at dusk" },
     heading: "Lines drawn by people who never saw the land",
     story: [
+      "Imagine a long table in Berlin in the winter of 1884. Diplomats lean over a map of Africa with large blank spaces on it. With a ruler and a pencil, a border can move hundreds of miles in a minute.",
       "In 1884 and 1885, fourteen countries met at the [[Berlin Conference]] to set rules for claiming Africa. No Africans were invited, and about 80% of the continent was still under local rule.",
-      "Lines were drawn on maps with little knowledge of the land or the people. Many were [[superimposed boundary|superimposed boundaries]], and many were straight [[geometric boundary|geometric boundaries]].",
-      "Jump ahead to today. The Maasai live on both sides of a straight line between Kenya and Tanzania. Lesotho is a [[landlocked state]] completely surrounded by South Africa, which also makes it a [[political enclave]]."
+      "Lines were drawn on maps with little knowledge of the land or the people. Many were [[superimposed boundary|superimposed boundaries]], and many were straight [[geometric boundary|geometric boundaries]]. The straight line between Kenya and Tanzania even bends around Mount Kilimanjaro, because a deal between Britain and Germany put the mountain on the German side.",
+      "Jump ahead to today. The Maasai live on both sides of that straight line. Lesotho is a [[landlocked state]] completely surrounded by South Africa, which also makes it a [[political enclave]].",
+      "When African countries won independence, their leaders faced a choice: redraw the colonial lines or keep them. In 1964 they agreed to keep them, because redrawing every border at once could have started dozens of wars. The pressure did not vanish. It was stored."
     ],
     terms: {
       "Berlin Conference": "The 1884 to 1885 meeting where European powers set rules for claiming Africa.",
@@ -163,11 +171,14 @@ const STOPS = [
     facts: [["14 · 0", "Countries at the Berlin Conference · African delegates"], ["~80%", "Share of Africa still under local control in 1884 (AMSCO)"], ["16 of 32", "Landlocked developing countries in the world that are in Africa"]],
     voices: [
       { id: "naserian", name: "Naserian", age: 15, side: "Side A", where: "near Namanga, Kenya", img: "img/portrait_s2_naserian.webp",
-        quote: "My cousin lives an hour away. On the map, that hour is a different country." },
+        quote: "My cousin lives an hour away. On the map, that hour is a different country.",
+        more: ["When my grandmother was young, the Maasai moved with the rains. The line didn't stop anyone.", "Now there are papers, a border post, and fees. My cousin and I message each other every day, but visiting takes planning."] },
       { id: "lemayian", name: "Lemayian", age: 16, side: "Side B", where: "across the line in Tanzania", img: "img/portrait_s2_lemayian.webp",
-        quote: "Our cattle don't carry passports. The grass doesn't either." },
+        quote: "Our cattle don't carry passports. The grass doesn't either.",
+        more: ["My uncle says the ones who drew this never walked it. You can tell, because it goes straight through places where the land bends.", "In a dry year, the best grass might be on the other side. Then the border becomes a real problem."] },
       { id: "thabo", name: "Thabo", age: 15, side: "Caught in between", where: "Maseru, Lesotho", img: "img/portrait_s2_thabo.webp",
-        quote: "Every road out of Lesotho goes through South Africa. Every single one." }
+        quote: "Every road out of Lesotho goes through South Africa. Every single one.",
+        more: ["When there's trouble in South Africa, our shelves go empty in a week. We don't choose our neighbor.", "Lots of people here work across the border. My mom crosses for her job and is back late every night."] }
     ],
     map: {
       grid: [
@@ -234,9 +245,11 @@ const STOPS = [
     bgLabel: { a: "Forest with a straight clear-cut strip and a monument", b: "Aerial: one straight line across forest and coast", c: "Point Roberts at dusk" },
     heading: "A straight line that cut through almost no one",
     story: [
-      "Treaties in 1818 and 1846 set much of the US-Canada border along the 49th parallel, a line of latitude. That makes it a [[geometric boundary]].",
+      "In the forests between Washington and British Columbia, a strip about 20 feet wide has been cut clear of trees. It runs straight up hills and down valleys. Crews keep cutting it so the border can be seen.",
+      "Treaties in 1818 and 1846 set much of the US-Canada border along the 49th parallel, a line of latitude. That makes it a [[geometric boundary]]. When it was drawn, few people lived near most of it, and the two sides shared a lot of language and law, so there was little to fight over.",
       "First the line was a [[defined boundary]], described in the words of a treaty. Then it became a [[delimited boundary]], drawn on maps. Finally it became a [[demarcated boundary]], marked with monuments and a cleared strip through the forest.",
-      "The line cut off the tip of a peninsula. Point Roberts, Washington, is an [[exclave]]: to reach the rest of the United States by land, you have to drive through Canada."
+      "The line cut off the tip of a peninsula. Point Roberts, Washington, is an [[exclave]]: to reach the rest of the United States by land, you have to drive through Canada. Its teenagers ride a bus through Canada to get to high school in Blaine, Washington.",
+      "Farther east, the border runs right through the Haskell Free Library, which sits on the Vermont-Quebec line. A black stripe on the floor marks where one country ends. Readers sit on one side and the books sit on the other."
     ],
     terms: {
       "geometric boundary": "A straight line or arc that does not follow physical features.",
@@ -248,9 +261,11 @@ const STOPS = [
     facts: [["5,525 mi", "The longest border between two countries"], ["8,000+", "Boundary monuments and markers"], ["20 ft", "The cleared “vista” strip kept along the line"]],
     voices: [
       { id: "maya", name: "Maya", age: 16, side: "Side A", where: "Point Roberts, Washington", img: "img/portrait_s3_maya.webp",
-        quote: "To get to my own high school, I cross into Canada and back into the US. Four border checks a day." },
+        quote: "To get to my own high school, I cross into Canada and back into the US. Four border checks a day.",
+        more: ["The bus driver knows the border guards by name. They still check.", "When the border closed during COVID, my town was cut off. Groceries came by boat. We felt like an island on land."] },
       { id: "arjun", name: "Arjun", age: 16, side: "Side B", where: "Surrey, British Columbia", img: "img/portrait_s3_arjun.webp",
-        quote: "My uncle lives in Washington. The line is invisible until you reach the booth." }
+        quote: "My uncle lives in Washington. The line is invisible until you reach the booth.",
+        more: ["We drive down for cheaper gas and to pick up packages. My family calls it the most boring border in the world.", "That's kind of the point, right? Nobody's mad at it."] }
     ],
     map: {
       grid: [
@@ -314,9 +329,11 @@ const STOPS = [
     bgLabel: { a: "Punjab plains: fields, canals, a village of neighbors", b: "Aerial: Punjab with a wandering pencil line", c: "Railway station at dusk, 1947" },
     heading: "A line drawn to follow culture",
     story: [
+      "August 1947. In Lahore and Amritsar, two cities about 30 miles apart, families crowd around radios. Independence has finally come. But nobody knows yet which country their street will be in.",
       "When Britain left India in 1947, it split the colony into a Hindu-majority India and a Muslim-majority Pakistan. The new border was meant to be a [[cultural consequent boundary]], drawn to follow religion. It was also a [[subsequent boundary]], drawn after the cultural landscape was already full of people.",
-      "Cyril Radcliffe, a lawyer who had never been to India, had about five weeks to draw lines through Punjab and Bengal. Hindus, Muslims, and Sikhs lived mixed together village by village, so no line could separate them cleanly.",
-      "The line was made public two days after independence. Millions moved in both directions, and violence followed. Kashmir, in the north, is still claimed by both countries: a [[locational boundary dispute]]."
+      "Cyril Radcliffe, a lawyer who had never been to India, had about five weeks to draw lines through Punjab and Bengal. He worked from old maps and census numbers. Hindus, Muslims, and Sikhs lived mixed together village by village, so no line could separate them cleanly.",
+      "The line was made public two days after independence. Millions moved in both directions, and violence followed. Estimates of the dead range from a few hundred thousand to two million. Kashmir, in the north, is still claimed by both countries: a [[locational boundary dispute]].",
+      "Today, at the Attari-Wagah crossing between the two cities, soldiers from both sides hold a loud flag ceremony every evening, with high kicks and crowds cheering. It is a show of pride, and of how hard the line still is."
     ],
     terms: {
       "cultural consequent boundary": "A boundary drawn to follow cultural divisions such as religion, language, or ethnicity.",
@@ -326,9 +343,11 @@ const STOPS = [
     facts: [["~5 weeks", "Time Radcliffe had to draw the lines"], ["Aug 17, 1947", "The line is made public, 2 days after independence"], ["10 to 20 million", "People estimated to have been displaced"]],
     voices: [
       { id: "harpreet", name: "Harpreet", age: 16, side: "Side A", where: "Lahore (now Pakistan), 1947", img: "img/portrait_s4_harpreet.webp",
-        quote: "We heard the line would put Lahore in Pakistan. My father packed only what we could carry." },
+        quote: "We heard the line would put Lahore in Pakistan. My father packed only what we could carry.",
+        more: ["Our neighbors were Muslim. My mother left our house keys with them and said we'd be back in a month.", "We never went back. The line went through places we knew, but it was drawn by someone who never saw them."] },
       { id: "yusuf", name: "Yusuf", age: 16, side: "Side B", where: "Amritsar (now India), 1947", img: "img/portrait_s4_yusuf.webp",
-        quote: "Amritsar was home. In August, home ended at a line nobody showed us." }
+        quote: "Amritsar was home. In August, home ended at a line nobody showed us.",
+        more: ["Our train was full, with people on the roof. Some trains arrived with no one alive on them.", "My father kept the key to our house in his pocket the whole way. He said a line can take your home, but not your memory of it."] }
     ],
     map: {
       grid: [
@@ -393,8 +412,10 @@ const STOPS = [
     bgLabel: { a: "Misty valley, fence line, cranes", b: "Aerial: a band of wild forest coast to coast", c: "Observation deck at dusk" },
     heading: "Quiet only because it is held shut",
     story: [
+      "At Panmunjom, a row of blue huts sits right on the border. Inside one, a meeting table straddles the line. A visitor can walk around it and, for a few steps, stand in North Korea.",
       "In 1945, the United States and the Soviet Union split Korea at the 38th parallel, a geometric line. The Korean War ended in 1953 with a cease-fire, not a peace treaty.",
       "The two sides created a buffer zone 160 miles long and 2.5 miles wide. It is a [[militarized boundary]] and a [[demarcated boundary]], with fences, mines, and guard posts. As an [[administered boundary]], it allows almost no people or trade to cross.",
+      "Because almost no one goes inside, the DMZ has turned into an accidental wildlife refuge, home to rare cranes and other animals. In 2018, the leaders of both Koreas stepped across the line together at Panmunjom. The border stayed closed anyway.",
       "The surface is quiet. But the quiet comes from force, not agreement."
     ],
     terms: {
@@ -405,9 +426,11 @@ const STOPS = [
     facts: [["160 × 2.5 mi", "Length and width of the DMZ (AMSCO)"], ["1953", "Cease-fire, with no peace treaty since"], ["28,000+", "US troops in South Korea (2020, AMSCO)"]],
     voices: [
       { id: "jiwoo", name: "Ji-woo", age: 16, side: "Side A", where: "Paju, South Korea", img: "img/portrait_s5_jiwoo.webp",
-        quote: "My grandfather has a sister he hasn't seen since 1950. She lives two hours away." },
+        quote: "My grandfather has a sister he hasn't seen since 1950. She lives two hours away.",
+        more: ["Every few years there are family reunion events. His name has never been picked.", "At school we practice drills. Most of us don't think about the border every day. Then the news says a missile test, and everyone thinks about it."] },
       { id: "north", name: "North Korea", age: null, side: "Side B", where: "No voice", img: "img/portrait_s5_empty.webp", noVoice: true,
-        quote: "No one on this side can speak to us freely. That silence is part of the reading." }
+        quote: "No one on this side can speak to us freely. That silence is part of the reading.",
+        more: ["More than 30,000 North Koreans have reached the South since the 1990s. Almost none crossed the DMZ itself. Most went the long way, through China.", "When one side cannot answer, a surface reading is a guess. That is a reason to be careful, not a reason to call it calm."] }
     ],
     map: {
       grid: [
@@ -473,9 +496,10 @@ const STOPS = [
     bgLabel: { a: "Highway through an abandoned customs station", b: "Aerial: Europe with faint old borders", c: "Schengen village on the Moselle at dusk" },
     heading: "The lines didn't move. How they worked did.",
     story: [
-      "In 1985, five countries signed an agreement in the village of Schengen, Luxembourg, to drop border checks. It grew to cover most of Europe. Its borders became [[open boundary|open boundaries]]: you can drive from Portugal to Finland without showing a passport.",
+      "Near the village of Schengen, France, Germany, and Luxembourg meet in the middle of the Moselle River. There is no booth, no guard, and no gate. Just a monument and a small museum.",
+      "In 1985, five countries signed an agreement in Schengen to drop border checks. It grew to cover most of Europe. Its borders became [[open boundary|open boundaries]]: you can drive from Portugal to Finland without showing a passport. In Luxembourg, almost half of all workers live in a neighboring country and cross a border to get to work.",
       "Then in 2015, more than a million asylum seekers arrived, and in 2020 COVID hit. Countries argued about how open the borders should be. That is an [[operational boundary dispute]].",
-      "Some countries put checks back, turning open borders into [[controlled boundary|controlled boundaries]] again, at least for a while."
+      "Some countries put checks back, turning open borders into [[controlled boundary|controlled boundaries]] again, at least for a while. Hungary built a fence along its border with Serbia. Europe’s outer edge got tougher even while many inside borders stayed open."
     ],
     terms: {
       "open boundary": "A border that is unguarded, so people cross easily.",
@@ -485,11 +509,14 @@ const STOPS = [
     facts: [["1985", "Agreement signed in Schengen, Luxembourg"], ["29", "Countries in the Schengen Area today"], ["~1.3 million", "Asylum applications in the EU in 2015"]],
     voices: [
       { id: "lea", name: "Léa", age: 16, side: "Side A", where: "Thionville, France", img: "img/portrait_s6_lea.webp",
-        quote: "I cross into Luxembourg for school every morning. Most days I forget it's a border." },
+        quote: "I cross into Luxembourg for school every morning. Most days I forget it's a border.",
+        more: ["My mom works in Luxembourg too. Half our street does.", "During COVID, police checked cars at the border again. It took an hour to get to school. That's when I realized the border was still there, just sleeping."] },
       { id: "bence", name: "Bence", age: 16, side: "Side B", where: "Szeged, Hungary", img: "img/portrait_s6_bence.webp",
-        quote: "In 2015 they built a fence near my town. Before that, the border was just a field." },
+        quote: "In 2015 they built a fence near my town. Before that, the border was just a field.",
+        more: ["Some people in my town felt safer with the fence. Others felt ashamed of it.", "My grandfather remembers the Iron Curtain, the fence on Hungary's western border. He says he never thought he would see a new fence in his lifetime."] },
       { id: "rami", name: "Rami", age: 17, side: "Caught in between", where: "from Syria, seeking asylum", img: "img/portrait_s6_rami.webp",
-        quote: "Every border I crossed had different rules. Some had none, and then suddenly they did." }
+        quote: "Every border I crossed had different rules. Some had none, and then suddenly they did.",
+        more: ["In one country, they helped us onto a train. At the next one, the gate was shut.", "People talk about borders like lines on a map. For me, they were a line of people waiting in the rain."] }
     ],
     map: {
       grid: [
@@ -555,9 +582,11 @@ const STOPS = [
     bgLabel: { a: "Valley with a church and a mosque", b: "Aerial: the South Caucasus between two seas", c: "Mountain road checkpoint at dusk" },
     heading: "Lines that fit no one",
     story: [
+      "Look at a map of the Caucasus and you’ll see pieces that don’t connect: a slice of Azerbaijan sitting alone on the far side of Armenia, and, until 2023, an Armenian-majority region inside Azerbaijan.",
       "The Caucasus sits between Russia, Turkey, and Iran. It is a [[shatterbelt]]: a region caught between rival powers and cultures.",
-      "Under the Soviet Union, Nagorno-Karabakh, an Armenian-majority region, was placed inside Azerbaijan. Nakhchivan, part of Azerbaijan, became an [[exclave]], cut off from the rest of the country by Armenia.",
-      "When the USSR fell, Armenians in Karabakh wanted to join Armenia ([[irredentism]]), and a [[locational boundary dispute]] became war. After wars from 1988 to 1994 and in 2020, Azerbaijan retook the region in 2023 and nearly all of its Armenians fled. In 2025 the two countries initialed a peace deal that includes a route linking Azerbaijan to Nakhchivan. It has not been signed yet."
+      "Soviet planners drew these lines in the 1920s, when all of it was inside one country, so the lines seemed not to matter much. Nagorno-Karabakh, an Armenian-majority region, was placed inside Azerbaijan. Nakhchivan, part of Azerbaijan, became an [[exclave]], cut off from the rest of the country by Armenia.",
+      "When the USSR fell, Armenians in Karabakh wanted to join Armenia ([[irredentism]]), and a [[locational boundary dispute]] became war. After wars from 1988 to 1994 and in 2020, Azerbaijan retook the region in 2023, and nearly all of its Armenians fled.",
+      "In August 2025 the two countries initialed a peace deal in Washington that includes a route linking Azerbaijan to Nakhchivan. A year later, Armenia’s leader said it still had to be signed and ratified, and the border still had to be mapped."
     ],
     terms: {
       "shatterbelt": "A region caught between very different, rival regions or powers; prone to instability.",
@@ -568,9 +597,11 @@ const STOPS = [
     facts: [["~30,000", "Deaths before the 1994 cease-fire (AMSCO)"], ["~100,000", "Ethnic Armenians who fled Nagorno-Karabakh in 2023"], ["Aug 2025", "Peace deal initialed in Washington, not yet signed"]],
     voices: [
       { id: "anahit", name: "Anahit", age: 16, side: "Side A", where: "from Stepanakert, now in Yerevan", img: "img/portrait_s7_anahit.webp",
-        quote: "My family left Stepanakert in 2023 with one car and almost no warning. Now I live in Yerevan." },
+        quote: "My family left Stepanakert in 2023 with one car and almost no warning. Now I live in Yerevan.",
+        more: ["We took photos of our school and our church before we left. My little brother asks if we can visit. I don't know what to tell him.", "People say peace is coming. I hope it's true. But peace on paper doesn't give us our house back."] },
       { id: "elnur", name: "Elnur", age: 16, side: "Side B", where: "Nakhchivan, Azerbaijan", img: "img/portrait_s7_elnur.webp",
-        quote: "To visit Baku, my family flies over Armenia or drives through Iran. A new road might change that." }
+        quote: "To visit Baku, my family flies over Armenia or drives through Iran. A new road might change that.",
+        more: ["My grandparents remember when it was all one country and the border was just a line in an office.", "If the new road opens, I can visit Baku by bus. That would change everything for us. Some people worry who will control it."] }
     ],
     map: {
       grid: [
@@ -638,8 +669,10 @@ const STOPS = [
     bgLabel: { a: "Desert oil field with border pillars", b: "Cutaway: oil under both sides of the line", c: "Desert at dusk, distant oil fires" },
     heading: "The fight was underground",
     story: [
+      "From the air in 1991, the Kuwaiti desert looked like the end of the world. More than 600 oil wells were burning, and the smoke was so thick it blocked the sun at noon.",
       "The Rumaila oil field lies mostly under Iraq but reaches across the border into Kuwait. Iraq accused Kuwait of slant drilling: angling wells under the line to pump Iraqi oil. That is an [[allocational boundary dispute]].",
       "A border is a [[vertical plane]]: it runs down into the ground and up into the sky. So oil under the line is part of the border too.",
+      "Iraq was deep in debt after an eight-year war with Iran, and it owed Kuwait billions. It also argued that Kuwait had once been part of an Iraqi province under the Ottoman Empire.",
       "In August 1990, Iraq invaded and declared Kuwait its 19th province, an [[irredentism|irredentist]] claim. A US-led coalition pushed Iraq out in 1991, and a UN commission then demarcated the border on the ground."
     ],
     terms: {
@@ -650,9 +683,11 @@ const STOPS = [
     facts: [["Aug 2, 1990", "Iraq invades Kuwait"], ["600+", "Kuwaiti oil wells set on fire by retreating Iraqi troops"], ["1993", "A UN commission demarcates the border"]],
     voices: [
       { id: "fatima", name: "Fatima", age: 16, side: "Side A", where: "Kuwait City, Kuwait", img: "img/portrait_s8_fatima.webp",
-        quote: "In August 1990, my city woke up inside someone else's country." },
+        quote: "In August 1990, my city woke up inside someone else's country.",
+        more: ["My father was at work. My mother didn't let us leave the house for weeks.", "When the fires were burning, the sky was black at noon. I was little, but I remember thinking it was night all day."] },
       { id: "haider", name: "Haider", age: 16, side: "Side B", where: "Basra, Iraq", img: "img/portrait_s8_haider.webp",
-        quote: "People in Basra said the oil was ours. Then the war came, and nobody won." }
+        quote: "People in Basra said the oil was ours. Then the war came, and nobody won.",
+        more: ["My uncle was a soldier. He came home quieter than he left.", "After the war, our city had sanctions for years. Medicine was hard to find. The border fight cost everybody, not just the soldiers."] }
     ],
     map: {
       grid: [
