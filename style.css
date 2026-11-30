@@ -256,8 +256,8 @@ html{scroll-padding-bottom:96px}
 .mission b{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .voice .more{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--line);padding-left:10px}
 .btn.sm{padding:6px 12px;font-size:14px;min-height:36px;align-self:flex-start}
-.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:0 28px 22px}
-.why>div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45}
+.whylab{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1;justify-content:center}
+.whylab>div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45}
 button.linkish{background:none;border:none;color:var(--ink,#1E2A2F);text-decoration:underline;font:inherit;font-size:14px;padding:6px 2px;cursor:pointer;align-self:flex-start;min-height:32px}
 
 .cluepop{position:absolute;z-index:5;width:min(360px,60%);max-height:calc(100% - 16px);overflow:auto;background:var(--paper);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -272,3 +272,197 @@ button.sensor{width:100%;display:flex;flex-direction:row;gap:10px;align-items:fl
 .tagged{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;align-self:flex-start}
 .tagged.s{background:#DCEBDD;color:#2E5E36}.tagged.p{background:#F6DCCF;color:#8A3410}
 @media (max-width:700px){.cluepop{left:8px!important;right:8px!important;width:auto}}
+
+/* ===== fit-to-screen frame (Chromebook 1366x640 and up) ===== */
+.app.fit{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.app.fit .top{padding:6px 20px;gap:8px 16px;flex-wrap:nowrap}
+.app.fit .brand{flex-wrap:nowrap;min-width:0;overflow:hidden}
+.app.fit .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.fit .brand b{font-size:19px}
+.app.fit .helpbtn{min-height:34px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.stepbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 20px;border-bottom:2px solid var(--line);background:var(--paper)}
+.stepbar .steps{padding:0;border:none;background:none;gap:6px}
+.stepbar .steps button{min-height:34px;padding:4px 12px;font-size:14px}
+.stepbar .taskbar{padding:0;border:none;background:none;gap:6px 14px}
+.stepbar .task{font-size:14px}
+.app.fit .main{flex:1 1 auto;min-height:0;flex-wrap:nowrap;align-items:stretch;padding:12px 20px;gap:16px;overflow:hidden}
+.app.fit .main>section,.app.fit .main>aside{min-height:0;overflow:auto}
+.app.fit .panel{padding:14px 18px}
+.app.fit .foot{position:static;padding:8px 20px}
+.app.fit .foot .btn{min-height:40px}
+.app.fit h1{font-size:26px}
+
+/* briefing */
+.brief{gap:10px}
+.brief .story p{font-size:19px;line-height:1.6}
+.app.fit .mission{font-size:15px;padding:8px 12px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:6px}
+.pager .dots{gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#fff;padding:0;min-height:0}
+.dot.on{background:var(--ink)}
+.dot.todo:not(.on){border-color:var(--blue);background:var(--blue-soft)}
+.voices{flex:0 1 400px!important;gap:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{min-height:36px;padding:4px 12px;border-radius:18px;border:2px solid var(--line2);background:#fff;font-size:14px;font-weight:700;color:var(--ink)}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.voices .voice .pic{width:72px;height:96px}
+.voices .facts{grid-template-columns:1fr}
+
+/* map */
+.app.fit .mapfit{flex:1 1 auto;min-height:160px;display:flex}
+.app.fit .mapfit .mapbox{flex:1;display:flex;align-items:center;justify-content:center}
+.app.fit .mapfit .mapbox svg{width:100%;height:100%;max-height:100%}
+.app.fit .main>section.panel.grow:has(.mapfit){display:flex;flex-direction:column;overflow:hidden}
+.srcmini{flex-direction:row!important;align-items:center;gap:12px;cursor:pointer;font:inherit;color:inherit;width:100%;padding:10px!important}
+.srcmini .art{width:72px!important;height:72px!important;flex-shrink:0}
+.srcbody{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:16px;align-items:start}
+.srcbody .art{border-radius:10px;overflow:hidden}.srcbody .art img{width:100%;display:block}
+.app.fit .opt{padding:7px 9px;font-size:15px}
+
+/* scene */
+.app.fit .main.plain>section.grow{display:flex;flex-direction:column;overflow:hidden}
+.scenewrap{flex:1 1 auto;min-height:0;container-type:size}
+.app.fit .scene{width:min(100cqw,calc(100cqh*16/9));aspect-ratio:16/9;height:auto}
+.app.fit .sensor{padding:8px}
+.app.fit .sensor .thumb{width:48px;height:48px}
+.app.fit .main.plain>aside{gap:8px}
+
+/* readings */
+.readgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.readgrid fieldset{padding:8px 12px;gap:8px}
+.app.fit .num.lab{width:62px;height:50px}
+.app.fit .seis{padding:12px;gap:8px}
+.app.fit .seis .meter b{font-size:22px}
+.app.fit .hq{padding:10px;gap:4px;font-size:14px}
+
+@media (max-width:900px){.app.fit{height:auto;overflow:visible}.app.fit .main{flex-wrap:wrap;overflow:visible}.readgrid{grid-template-columns:1fr}}
+
+/* header: one line */
+.app.fit .brand b{white-space:nowrap}
+.app.fit .top>.row{flex-wrap:nowrap;gap:10px;flex-shrink:0}
+.app.fit .top .linkish{white-space:nowrap}
+.app.fit .brand img{width:24px;height:24px}
+
+/* readings, compact */
+.readgrid{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:8px}
+.readgrid fieldset{grid-column:1/-1}
+.readgrid fieldset:first-child .row{flex-wrap:nowrap}
+.readgrid fieldset:first-child .row>span{width:110px!important;flex-shrink:0}
+.app.fit .num.lab{width:76px;height:42px;flex-direction:row;gap:6px}
+.app.fit .num.lab b{font-size:17px}
+.app.fit .num.lab small{font-size:12px}
+.readgrid fieldset:last-child>.row{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.readgrid fieldset:last-child>.row label{font-size:13px}
+.app.fit .main>section.panel.clear.side{flex:0 0 300px}
+.app.fit .seis .paper svg{max-height:110px}
+.app.fit .chip{min-height:36px}
+
+/* map + scene compact */
+.app.fit .opt{padding:6px 8px;font-size:14px}
+.app.fit .card{padding:10px 12px;gap:6px}
+.app.fit .cluehead .big{width:72px;height:72px}
+.app.fit .cluepop{gap:6px;padding:10px 12px}
+.app.fit .cluepop p{font-size:14px;line-height:1.45}
+
+/* hub, compact */
+.hubv .hero{position:relative;overflow:hidden;padding:18px 24px;gap:20px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.hubv .hero>.stack{position:relative;z-index:1;background:rgba(244,241,234,.93);border-radius:12px;padding:14px 18px;gap:10px!important}
+.hubv .hero h1{font-size:34px!important}
+.hubv .hero p{font-size:16px!important}
+.heroart{position:absolute;inset:0;z-index:0}.heroart img{width:100%;height:100%;object-fit:cover;opacity:.55}
+.hubv .whylab>div{background:rgba(255,255,255,.94);padding:8px 12px;font-size:14px}
+.hubv .hero+section{padding:12px 24px 16px!important;gap:10px!important}
+.hubv .route{gap:10px}
+.hubv .route>div{gap:6px!important}
+.hubv .stopcard{flex-direction:row;align-items:stretch}
+.hubv .stopcard .thumb{width:58px;height:auto;min-height:54px;flex-shrink:0}
+.hubv .stopcard .txt{padding:6px 8px;gap:2px}
+.hubv .stopcard .txt strong{font-size:14px}
+.hubv .route .btn{min-height:34px;font-size:14px}
+.hubv h2{font-size:19px}
+.hubv .namegrid input{padding:6px 8px}
+
+/* hazard / exit compact */
+.app.fit .rankcol{gap:6px}
+.app.fit .rankcol .rankitem{padding:3px 6px 3px 10px;font-size:14px;min-height:0}
+.app.fit .rankcol .rankitem button{width:32px;height:32px;min-height:0}
+.app.fit .rankcol p.small{font-size:14px!important}
+.app.fit .bars{row-gap:4px}
+.exitform{gap:8px!important}
+.exitform textarea{min-height:0}
+.exitform p{font-size:16px!important}
+.app.fit .main.plain>aside.side{flex:0 1 420px}
+/* readings tighter */
+.app.fit .num.lab{height:36px}
+.readgrid fieldset .chip{min-height:32px;font-size:13px;padding:0 10px}
+.readgrid fieldset:first-child .row{gap:6px}
+.readgrid fieldset:first-child{gap:4px}
+/* hub cards: one line of place text */
+.hubv .stopcard .txt .small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.hubv .hero{padding:14px 24px}
+
+.cluehead .big img,.srcmini .art img{width:100%;height:100%;object-fit:contain}
+.app.fit .bars{padding:10px 14px}
+.app.fit .bars span{font-size:14px!important}
+/* survey fit */
+.app.fit .mapcol{position:static!important;display:flex;flex-direction:column;overflow:hidden!important;gap:6px}
+.app.fit .mapcol .iconkey{font-size:13px;gap:4px 10px}
+.app.fit .mapcol .iconkey img{width:20px;height:20px}
+.app.fit .tools{flex:0 0 190px;gap:6px;overflow:auto}
+.app.fit .tools .swatch{min-height:34px;padding:4px 8px;font-size:14px}
+.layerrow{display:flex;flex-direction:column;gap:4px}
+.chip.sm{min-height:32px;padding:0 10px;font-size:13px}
+.app.fit .main.plain>aside .card{padding:8px 12px}
+.app.fit .main.plain>aside input[type=text]{padding:5px 8px}
+/* readings evidence: one line each */
+.readgrid fieldset:last-child>.row label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}
+/* hub tighter */
+.hubv .namegrid{display:flex;gap:10px}
+.hubv .namegrid label{flex:1;flex-direction:row!important;align-items:center;gap:6px!important;white-space:nowrap}
+.hubv .whylab>div{display:block;padding:6px 12px}
+.hubv .whylab .kicker{display:block}
+.hubv .whylab>div b{margin-right:4px}
+
+.panel.clear.side fieldset{padding:8px 12px;gap:6px}
+.panel.clear.side fieldset .chip{min-height:32px;font-size:13px;padding:0 10px}
+/* hub after-stops on one line */
+.hubv .afterrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hubv .afterrow h2{margin-right:6px}
+.hubv .afterrow .btn{min-height:36px;font-size:14px;padding:0 14px}
+.hubv .hero p{line-height:1.45}
+.cluehead .big img,.srcmini .art img,.card .art img{display:block}
+.heroart{overflow:hidden}
+
+.cluepop .x{position:absolute;top:4px;right:4px}
+.cluehead{padding-right:30px}
+
+.app.fit .voice q{font-size:14px;line-height:1.4}
+.app.fit .borderrow.closed{padding:6px 10px;min-height:0}
+.app.fit .borderrow.sel{padding:8px 10px;gap:6px}
+.zonekey{line-height:1.4}
+.app.fit .mapcol .layerrow{flex-direction:row;align-items:center;gap:8px}
+.app.fit .mapcol .layerrow .kicker{white-space:nowrap}
+.app.fit .main>section .why{display:block}
+.app.fit .mapcol{align-self:stretch!important}
+.app.fit .borderrow.closed{flex-wrap:nowrap}
+.app.fit .borderrow.closed .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.app.fit .borderrow.closed>span:first-child{white-space:nowrap}
+.app.fit .borderrow .chip.sm{min-height:30px}
+.app.fit .cgroup{gap:3px}
+
+.bchip.done{border-color:#2E6B46;color:#2E6B46;font-weight:700}
+.app.fit .alert{padding:6px 10px;font-size:14px}
+.app.fit .srcmini .art{width:56px!important;height:56px!important}
+.app.fit .srcmini{padding:8px!important}
+.hubv .hero h1{font-size:30px!important}
+.hubv .stopcard .thumb{min-height:48px}
+.app.fit .borderrow.sel>strong{font-size:15px!important}
+.app.fit .cgroup .small{font-size:13px}
+.app.fit .main>aside.panel.clear .card strong{font-size:15px!important;line-height:1.3!important}
+.app.fit .main>aside.panel.clear{gap:8px}
+.hubv .hero{padding:10px 24px}
+.hubv .hero+section{padding-top:8px!important}
+.app.fit .borderrow.sel{gap:4px}
+.app.fit .borderrow .row{gap:4px!important}
+.app.fit .main.plain>aside.side{gap:8px}
+.tutcard .paper svg{max-height:110px;display:block;margin:0 auto}
