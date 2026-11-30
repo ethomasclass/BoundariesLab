@@ -466,3 +466,45 @@ button.sensor{width:100%;display:flex;flex-direction:row;gap:10px;align-items:fl
 .app.fit .borderrow .row{gap:4px!important}
 .app.fit .main.plain>aside.side{gap:8px}
 .tutcard .paper svg{max-height:110px;display:block;margin:0 auto}
+
+.mappanel{gap:8px!important}
+.app.fit .mappanel .mapfit{min-height:0}
+.srcbtn{white-space:nowrap;flex-shrink:0;border-color:var(--accent);color:var(--accent)}
+.mapside{flex:0 1 380px!important;gap:8px}
+.mapside .legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}
+.mapside .card .why{font-size:13px}
+
+/* boundary ID */
+.idcard{background:#fff;border:2px solid var(--accent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.idcard p{font-size:15px;line-height:1.45}
+.idtypes{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.tchip{display:inline-flex;flex-direction:column;background:var(--blue-soft);border:2px solid var(--blue);border-radius:8px;padding:3px 8px;line-height:1.2}
+.tchip small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-family:var(--mono)}
+.tchip b{font-size:14px}
+.tchip.disp{background:var(--warn-bg);border-color:var(--accent)}
+.idarrow{align-self:center;font-weight:700;font-size:20px;color:var(--accent)}
+.idcard.compact{padding:8px 10px;gap:6px}.idcard.compact p{font-size:13px}
+.idq{display:flex;flex-direction:column;gap:6px}
+.idpage{gap:12px}
+.chip.right{background:#E3F1E8;border-color:#2E7D4F;color:#1F5A37;font-weight:700}
+.chip.wrong{background:var(--warn-bg);border-color:var(--accent);color:var(--warn)}
+.dot.idot{width:auto;height:18px;border-radius:9px;padding:0 6px;font-size:10px;font-weight:700;font-family:var(--mono);line-height:1}
+.dot.idot.on{color:#fff}
+.bidmini{display:block;font-size:12px;color:var(--accent);font-weight:700}
+
+/* guide */
+.coach{position:fixed;z-index:40;max-width:300px;background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:6px;animation:coachIn .25s ease-out}
+.coach .kicker{color:#F3C9A8}
+.coach p{font-size:15px;line-height:1.4;color:#fff}
+.coach .linkish{color:#DDE6EA;font-size:13px;align-self:flex-start;min-height:0;padding:0}
+.coach .btn.sm{align-self:flex-start}
+.coach::after{content:"";position:absolute;width:14px;height:14px;background:var(--ink);transform:rotate(45deg)}
+.coach.up::after{top:-7px;left:calc(var(--ax) - 7px)}
+.coach.down::after{bottom:-7px;left:calc(var(--ax) - 7px)}
+.coach.side::after{display:none}
+.coach-target{outline:4px solid #F0A35E!important;outline-offset:3px;border-radius:8px;animation:coachPulse 1.6s ease-in-out infinite}
+@keyframes coachPulse{50%{outline-color:#B4461A}}
+@keyframes coachIn{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.coach,.coach-target{animation:none}}
+.helpbtn.on{background:#F0A35E;color:var(--ink);border-color:#F0A35E}
+.coach{pointer-events:none}.coach button{pointer-events:auto}

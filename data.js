@@ -33,6 +33,7 @@ const MATCHUPS = {
   D: { title: "D · Within and below", compare: "The Caucasus fight came from the people inside the lines. The Iraq-Kuwait fight came from oil under the line. Which is harder to fix with a treaty? Explain." }
 };
 
+const DISPUTES = ["Definitional", "Locational", "Operational", "Allocational", "No active dispute"];
 const STOPS = [
   /* ------------------------------------------------------------ WARM-UP */
   {
@@ -58,6 +59,7 @@ const STOPS = [
         quote: "My grandparents grew up a few streets apart, on opposite sides of the Wall. They still argue about which side had better bread.",
         more: ["Oma says in the East you waited ten years for a car. Opa says in the West you couldn't afford one anyway.", "On my phone it's all one Berlin. But when my class rode bikes along the old Wall path, you could still tell when you crossed. The buildings change. Even the traffic lights have a different little man."] }
     ],
+    bid: {"types": [["How it was made", "Relic"], ["Who could cross (1961 to 1989)", "Militarized"]], "dispute": 4, "q": "Which boundary type explains this stop?", "opts": [["A geometric line along a parallel", false], ["A relic line still seen on the land", true], ["An open line with checkpoints at every road", false], ["A superimposed line drawn by outside powers", false]], "link": "Relic boundary, so no fight over the line today. But the money gap still follows the old line."},
     hq: { surface: 1, pressure: "Low", source: "Cultural mismatch", note: "Quiet today, but the money gap still follows the old line." },
     think: "How can a boundary that no longer exists still shape the landscape?"
   },
@@ -142,6 +144,7 @@ const STOPS = [
         { label: "Navy ships near the Beagle Channel, 1978", img: "img/clue_s1_4.webp", expect: "p", why: "The old argument over what the treaty meant flared up again over islands.", info: "In December 1978, both navies sailed toward three small islands at the tip of South America. Argentina planned to land troops. On the day of the attack, news came that the Pope would send a peacemaker. The attack was called off." }
       ]
     },
+    bid: {"types": [["Shape", "Physical (mountains)"], ["How it was made", "Antecedent"], ["How far it was marked", "Defined at first, later demarcated"]], "dispute": 0, "q": "Which boundary type caused this dispute?", "opts": [["An open line with no border checks at all", false], ["A superimposed line that split a group of people", false], ["An antecedent line, defined only in words", true], ["A cultural line meant to separate two religions", false]], "link": "Antecedent and defined only in words, so a definitional dispute: no one had mapped the land, and the treaty's words fit two lines."},
     hq: { surface: 2, pressure: "Low", source: "Unclear definition", note: "Real shaking, but a neutral judge and clear markers let the stress out." },
     think: "Why do borders drawn through unmapped land often lead to arguments over what the treaty means?"
   },
@@ -232,6 +235,7 @@ const STOPS = [
         { label: "Lesotho trucks waiting at a South African checkpoint", img: "img/clue_s2_4.webp", expect: "p", why: "A landlocked enclave depends on its neighbor for every route to the sea.", info: "Lesotho sells water, diamonds, and clothing, but every truck must cross South Africa to reach a port. A long line here means late deliveries and lost money. Lesotho even sends water to South Africa through giant mountain tunnels." }
       ]
     },
+    bid: {"types": [["How it was made", "Superimposed"], ["Shape", "Geometric"]], "dispute": 1, "q": "Which boundary type caused this dispute?", "opts": [["A superimposed line drawn by outsiders", true], ["An antecedent line drawn before settlers came", false], ["A militarized line held shut by soldiers", false], ["A relic line that no longer works as a border", false]], "link": "Superimposed and geometric, so locational pressure: the lines ignored groups like the Maasai, and people ended up split between countries."},
     hq: { surface: 4, pressure: "High", source: "Outside power", note: "Calm at the table in 1884, but the stress was stored up for 100 years." },
     think: "How did borders drawn by outsiders leave Lesotho with no coast and surrounded by another country?"
   },
@@ -316,6 +320,7 @@ const STOPS = [
         { label: "Passport booths at the Blaine crossing", img: "img/clue_s3_4.webp", expect: "p", why: "Small pressure: a controlled border slows trade and travel.", info: "Blaine is one of the busiest crossings on the US-Canada border, with millions of cars a year. Officers check passports and cargo, and summer waits can stretch past an hour. Trucks often wait even longer." }
       ]
     },
+    bid: {"types": [["Shape", "Geometric"], ["How it was made", "Antecedent"], ["How far it was marked", "Defined, delimited, then demarcated"], ["Who can cross", "Controlled"]], "dispute": 2, "q": "What causes the small problems at this border?", "opts": [["An oil field that crosses under the line", false], ["A treaty whose words describe two lines", false], ["A cultural line meant to separate two religions", false], ["Controlled crossings and an exclave", true]], "link": "A geometric line through nearly empty land, so no big dispute. The only problems are operational: slow crossings and the Point Roberts exclave."},
     hq: { surface: 1, pressure: "Low", source: "How it works", note: "Stable ground. The only problems are small and everyday." },
     think: "Using this border, explain the difference between defined, delimited, and demarcated."
   },
@@ -399,6 +404,7 @@ const STOPS = [
         { label: "Kashmir drawn differently on Indian and Pakistani maps", img: "img/clue_s4_4.webp", expect: "p", why: "A locational dispute that has never been settled.", info: "India's official maps show all of Kashmir as part of India. Pakistan's maps show it as part of Pakistan. On the ground, a cease-fire line called the Line of Control splits the region, and the two countries have fought several wars over it." }
       ]
     },
+    bid: {"types": [["How it was made", "Cultural consequent"], ["How it was made", "Subsequent"]], "dispute": 1, "q": "Which boundary type caused this dispute?", "opts": [["A geometric line through empty northern forest", false], ["A cultural consequent line in mixed areas", true], ["An open line where people cross with no checks", false], ["A line drawn over a shared underground oil field", false]], "link": "Cultural consequent and subsequent, so a locational dispute: the line tried to separate religions that lived mixed together, and both countries still claim Kashmir."},
     hq: { surface: 5, pressure: "High", source: "Cultural mismatch", note: "A major quake: a line meant to separate cultures, drawn through mixed villages." },
     think: "The 49th parallel ignored culture and stayed calm. The India-Pakistan line followed culture and turned violent. Why?"
   },
@@ -483,6 +489,7 @@ const STOPS = [
         { label: "Loudspeakers aimed across the line", img: "img/clue_s5_4.webp", expect: "p", why: "Both sides still treat the line as a front line.", info: "Giant speaker towers along the line have blasted music, news, and messages at the other side. They have been switched off and back on as relations rise and fall, sometimes more than once in a few years." }
       ]
     },
+    bid: {"types": [["How it was made", "Superimposed (1945)"], ["Shape", "Geometric at first"], ["Who can cross", "Militarized"], ["How far it was marked", "Demarcated"]], "dispute": 1, "q": "Which boundary type explains why this dispute stays quiet?", "opts": [["An open line where people cross every day", false], ["A treaty line whose words describe two places", false], ["A superimposed line held shut by soldiers", true], ["A relic line that no longer works as a border", false]], "link": "Superimposed, then militarized, so a locational dispute that is held shut: both Koreas still claim the whole peninsula, and soldiers keep the line closed."},
     hq: { surface: 2, pressure: "Locked fault", source: "Outside power", note: "A low surface reading, but the stress underneath is high." },
     think: "This border looks quiet, but the stress underneath is high. How can both be true?"
   },
@@ -569,6 +576,7 @@ const STOPS = [
         { label: "A temporary police checkpoint, 2020", img: "img/clue_s6_4.webp", expect: "p", why: "Open borders became controlled again, at least for a while.", info: "When COVID spread in 2020, several Schengen countries brought back border checks, some almost overnight. Police stopped cars on roads that had been open for decades. Cross-border workers had to carry special papers to get to their jobs." }
       ]
     },
+    bid: {"types": [["Who can cross", "Open"], ["Who can cross (2015 to 2020)", "Controlled again"]], "dispute": 2, "q": "Which boundary type caused this dispute?", "opts": [["A line drawn over a shared oil field", false], ["A treaty whose words describe two lines", false], ["A superimposed line drawn at the Berlin Conference", false], ["Open borders facing sudden crowds", true]], "link": "Open borders, so an operational dispute: the lines never moved, but countries fought over how open they should be when many people arrived."},
     hq: { surface: 3, pressure: "Building", source: "How it works", note: "Stable in 1985. Medium by 2015 to 2020, as the rules changed." },
     think: "One border in this matchup is open and one is closed. What problems does each one face?"
   },
@@ -656,6 +664,7 @@ const STOPS = [
         { label: "Surveyors marking the planned Nakhchivan transit route", img: "img/clue_s7_4.webp", expect: "s", why: "A corridor agreement could ease the pressure on the exclave.", info: "The 2025 deal plans a route across southern Armenia to connect Azerbaijan with Nakhchivan, with the United States helping to build it. Supporters say it could open up trade for the whole region. Critics worry about who will control the road." }
       ]
     },
+    bid: {"types": [["How it was made", "Superimposed (Soviet lines)"], ["Region", "Shatterbelt"], ["Shape of the state", "Exclave (Nakhchivan)"]], "dispute": 1, "q": "Which boundary type caused this dispute?", "opts": [["A geometric line through land where no one lived", false], ["Superimposed lines that ignored the people", true], ["An open line where anyone can cross freely", false], ["A line drawn over a shared underground oil field", false]], "link": "Superimposed lines in a shatterbelt, so a locational dispute and irredentism: Armenians in Karabakh wanted to join Armenia, and the lines led to war."},
     hq: { surface: 5, pressure: "High", source: "Cultural mismatch", note: "Big quakes from 1988 to 2023. Calmer now, but the peace deal is not official yet." },
     think: "Why do places caught between rival powers see more fights over land than the US-Canada border does?"
   },
@@ -739,6 +748,7 @@ const STOPS = [
         { label: "A black sky over burning oil wells", img: "img/clue_s8_4.webp", expect: "p", why: "The stored pressure released in war.", info: "As Iraqi troops retreated in 1991, they set more than 600 Kuwaiti oil wells on fire. Firefighting crews from around the world took about eight months to put them all out. The smoke spread across the region." }
       ]
     },
+    bid: {"types": [["Shape", "Geometric (desert line)"], ["Below the surface", "Vertical plane"], ["How far it was marked", "Demarcated by the UN, 1993"]], "dispute": 3, "q": "Which boundary feature caused this dispute?", "opts": [["A cultural line splitting two religious groups", false], ["A treaty whose words describe two lines", false], ["A vertical plane through an oil field", true], ["An open line with no border checks at all", false]], "link": "The border is a vertical plane, so an allocational dispute: one oil field sits under both countries, and Iraq said Kuwait was taking its share."},
     hq: { surface: 5, pressure: "High", source: "Resources", note: "A major quake: a fight over oil that turned into an invasion." },
     think: "Why is a resource under a line harder to divide than land on top of it?"
   }

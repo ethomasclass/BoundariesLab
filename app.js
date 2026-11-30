@@ -51,9 +51,18 @@
 
   /* ---------------------------------------------------------------- progress */
   const st = (id) => S.stops[id];
+  const bidOk = (stop) => { const b = (st(stop.id).bid) || {}; return !stop.bid || (b.d === stop.bid.dispute && b.c != null && stop.bid.opts[b.c][1]); };
+  const DISPUTE_KEY = { Definitional: "arguing over what the treaty or map words mean", Locational: "arguing over where the line goes and who owns the land", Operational: "arguing over how the border works, like who can cross", Allocational: "arguing over resources that cross the border, like oil or water", "No active dispute": "no fight over the line right now" };
+  function idCard(stop, compact) {
+    if (!stop.bid) return "";
+    const b = stop.bid, disp = DISPUTES[b.dispute];
+    return `<div class="idcard ${compact ? "compact" : ""}"><span class="kicker acc">Boundary ID · ${esc(stop.title)}</span>
+      <div class="idtypes">${b.types.map((t) => `<span class="tchip"><small>${esc(t[0])}</small><b>${esc(t[1])}</b></span>`).join("")}<span class="idarrow" aria-hidden="true">→</span><span class="tchip disp"><small>Dispute</small><b>${esc(disp)}</b></span></div>
+      <p>${esc(b.link)}</p></div>`;
+  }
   function stepOk(stop, step) {
     const d = st(stop.id);
-    if (step === "brief") return Object.keys(stop.terms).every((t) => d.terms.includes(t)) && stop.voices.every((v) => !v.more || (d.heard || []).includes(v.id));
+    if (step === "brief") return Object.keys(stop.terms).every((t) => d.terms.includes(t)) && stop.voices.every((v) => !v.more || (d.heard || []).includes(v.id)) && bidOk(stop);
     if (step === "map") return stop.map.layers.every((l) => d.layers.includes(l.key)) && !!d.faultSeen && d.mapAns != null;
     if (step === "scene") return stop.scene.clues.every((c, i) => d.tags[i]);
     if (step === "read") return readOk(stop);
@@ -63,7 +72,8 @@
     const d = st(stop.id), T = [];
     if (step === "brief") { const n = Object.keys(stop.terms).length, k = Object.keys(stop.terms).filter((t) => d.terms.includes(t)).length; T.push([`Tap all ${n} blue terms (${k} of ${n})`, k === n]);
       const vv = stop.voices.filter((v) => v.more), h = vv.filter((v) => (d.heard || []).includes(v.id)).length;
-      if (vv.length) T.push([`Hear more from each voice (${h} of ${vv.length})`, h === vv.length]); }
+      if (vv.length) T.push([`Hear more from each voice (${h} of ${vv.length})`, h === vv.length]);
+      if (stop.bid) T.push(["Finish the Boundary ID (last page)", bidOk(stop)]); }
     if (step === "map") { const n = stop.map.layers.length, k = stop.map.layers.filter((l) => d.layers.includes(l.key)).length;
       T.push([`Look at every layer (${k} of ${n})`, k === n], ["Turn on Fault lines", !!d.faultSeen], ["Answer the map question", d.mapAns != null]); }
     if (step === "scene") { const k = Object.keys(d.tags).length; T.push([`Tag all 4 sensors (${k} of 4)`, k === 4]); }
@@ -121,7 +131,7 @@
       return layer.values[m.grid[r][c]];
     };
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = valueAt(c, r); if (!SEA_WORDS.test(v) && !cats.includes(v)) cats.push(v); }
-    const colorOf = (v) => (SEA_WORDS.test(v) ? "#CFE0EE" : CAT_COLORS[cats.indexOf(v) % CAT_COLORS.length]);
+    const colorOf = (v) => (SEA_WORDS.test(v) ? "#CFE0EE" : v === "Other countries" ? "#E4E0D7" : CAT_COLORS[cats.filter((x) => x !== "Other countries").indexOf(v) % CAT_COLORS.length]);
     let hexes = "", borders = "", faults = "";
     const faultSet = new Set(m.faults.map(([a, b]) => [a, b].sort().join("|")));
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
@@ -150,9 +160,81 @@
     };
   }
 
+
+  /* ---------------------------------------------------------------- GUIDE (coach bubble) */
+  const warmDone = () => isDone("s0");
+  const guideOn = () => S.view.s === "stop" && S.view.id === "s0" ? true : !!S.guide;
+  function coachStep() {
+    if (UI.tut != null || UI.help || UI.src) return null;
+    const v = S.view.s;
+    if (v === "hub") {
+      if (!warmDone()) return { sel: ".hero [data-act=open]", text: "Start with the warm-up. The guide will walk you through every step." };
+      if (!S.guideHint) return { sel: "[data-act=guide]", text: "Nice work on the warm-up! Want the guide on the other stops too? Turn it on or off here anytime.", ack: "guidehint" };
+      if (S.guide) { const nx = nextStop(); return nx ? { sel: `.stopcard[data-id="${nx.id}"]`, text: "Your next stop is ready. Tap it to travel there." } : { sel: ".afterrow .btn:not([disabled])", text: "All stops are surveyed. Time to build your own borders." }; }
+      return null;
+    }
+    if (!guideOn() || v !== "stop") return null;
+    const stop = STOP_BY_ID[S.view.id], step = S.view.step, d = st(stop.id);
+    const next = { sel: ".foot .btn.primary", text: "All tasks done. Tap here to go to the next step." };
+    if (step === "brief") {
+      const ns = stop.story.length, pg = Math.min(UI.pg || 0, ns + (stop.bid ? 1 : 0) - 1);
+      if (stop.id === "s0" && pg === 0 && !UI.missionAck) return { sel: ".mission", text: "Start here. This is the question you should be able to answer by the end of the stop.", ack: "mission" };
+      if (pg < ns && document.querySelector("button.term:not(.seen)")) return { sel: "button.term:not(.seen)", text: "Tap the blue word to see what it means." };
+      if (pg < ns) return { sel: ".pager > button:last-child", text: pg === ns - 1 ? "Done reading. Tap here for the Boundary ID check." : "Tap Next to read the next part." };
+      if (stop.bid && !bidOk(stop)) return { sel: ".idq", text: "Match the dispute to the boundary type that caused it. If you miss, just try again." };
+      const un = stop.voices.findIndex((x) => x.more && !(d.heard || []).includes(x.id));
+      if (un >= 0) return UI.vtab === "v" + un && document.querySelector("[data-act=hear]") ? { sel: "[data-act=hear]", text: "Tap to hear more from this person." } : { sel: `[data-act=vtab][data-v="v${un}"]`, text: "Now meet the people who live here. Tap their name." };
+      return next;
+    }
+    if (step === "map") {
+      const L = stop.map.layers.find((l) => !d.layers.includes(l.key));
+      if (L) return { sel: `[data-act=layer][data-i="${stop.map.layers.indexOf(L)}"]`, text: "Tap each layer to peel back the map. Notice what changes." };
+      if (!d.faultSeen) return { sel: "[data-act=fault]", text: "Turn on Fault lines to see where stress builds." };
+      if (d.mapAns == null) return { sel: ".mapside .card", text: "Use the map to answer this question." };
+      return next;
+    }
+    if (step === "scene") {
+      const un = stop.scene.clues.findIndex((c, i) => !d.tags[i]);
+      if (un < 0) return next;
+      if (UI.clue != null && !d.tags[UI.clue]) return { sel: ".cluepop .tagbtn", text: "Read about it. Does it hold the border steady, or add pressure?" };
+      return { sel: `.hot[data-i="${un}"]`, text: "Tap a numbered sensor to look closer." };
+    }
+    if (step === "read") {
+      if (UI.showHQ) return { sel: ".hq", text: "Compare your reading with Field HQ's. It's OK to disagree if your evidence backs you up." };
+      if (!stop.voices.every((x) => d.read[x.id])) return { sel: ".readgrid fieldset:first-child", text: "How calm is life on each side? 1 means calm. 5 means war." };
+      if (!d.pressure) return { sel: ".panel.clear.side fieldset", text: "Is stress building under the surface, even if it looks calm?" };
+      if (!d.source) return { sel: ".readgrid fieldset:nth-child(2)", text: "What is the main cause of the stress?" };
+      if (stop.scene && d.ev.length < 2) return { sel: ".readgrid fieldset:last-child", text: "Pick 2 sensors from the scene as your evidence." };
+      if (d.because.trim().length < 15) return { sel: "#because", text: "Explain your readings in one full sentence." };
+      return { sel: ".foot .btn.primary", text: "Tap to log your reading and see what Field HQ found." };
+    }
+    return null;
+  }
+  function placeCoach() {
+    document.querySelectorAll(".coach").forEach((x) => x.remove());
+    document.querySelectorAll(".coach-target").forEach((x) => x.classList.remove("coach-target"));
+    const c = coachStep(); if (!c) return;
+    const el = document.querySelector(c.sel); if (!el) return;
+    el.classList.add("coach-target");
+    try { el.scrollIntoView({ block: "nearest" }); } catch (e) { /* ok */ }
+    const r = el.getBoundingClientRect(), b = document.createElement("div");
+    const warm = S.view.s === "stop" && S.view.id === "s0";
+    b.className = "coach"; b.setAttribute("role", "status");
+    b.innerHTML = `<span class="kicker">🧭 Guide${warm ? " · warm-up" : ""}</span><p>${esc(c.text)}</p>${c.ack ? `<button type="button" class="btn sm primary" data-act="coachack" data-v="${c.ack}">Got it</button>` : ""}${!warm && S.view.s === "stop" ? `<button type="button" class="linkish" data-act="guide">Turn off the guide</button>` : ""}`;
+    document.body.appendChild(b);
+    const bw = b.offsetWidth, bh = b.offsetHeight, vw = innerWidth, vh = innerHeight;
+    let top = r.bottom + 12, arrow = "up";
+    if (top + bh > vh - 70) { top = r.top - bh - 12; arrow = "down"; }
+    if (top < 8) { top = Math.min(vh - bh - 8, Math.max(8, r.top)); arrow = "side"; }
+    let left = Math.min(vw - bw - 10, Math.max(10, r.left + r.width / 2 - bw / 2));
+    if (arrow === "side") left = r.right + 14 + bw < vw ? r.right + 14 : Math.max(10, r.left - bw - 14);
+    b.style.top = top + "px"; b.style.left = left + "px"; b.classList.add(arrow);
+    b.style.setProperty("--ax", Math.max(16, Math.min(bw - 16, r.left + r.width / 2 - left)) + "px");
+  }
+
   /* ---------------------------------------------------------------- shared chrome */
   function top(sub, right) {
-    return `<header class="top"><div class="brand"><img src="img/icon_seismo.webp" alt="" width="30" height="30" style="align-self:center;filter:brightness(1.6)"><b>FAULT LINES</b><span>${esc(sub)}</span></div><div class="row" style="gap:18px"><button type="button" class="helpbtn" data-act="tut">▶ Tutorial</button><button type="button" class="helpbtn" data-act="help" aria-expanded="${UI.help}">? Readings key</button>${right || ""}</div></header>${UI.help ? helpPanel() : ""}${UI.tut != null ? tutPanel() : ""}`;
+    return `<header class="top"><div class="brand"><img src="img/icon_seismo.webp" alt="" width="30" height="30" style="align-self:center;filter:brightness(1.6)"><b>FAULT LINES</b><span>${esc(sub)}</span></div><div class="row" style="gap:18px">${warmDone() ? `<button type="button" class="helpbtn ${S.guide ? "on" : ""}" data-act="guide" aria-pressed="${!!S.guide}">🧭 Guide: ${S.guide ? "On" : "Off"}</button>` : ""}<button type="button" class="helpbtn" data-act="tut">▶ Tutorial</button><button type="button" class="helpbtn" data-act="help" aria-expanded="${UI.help}">? Readings key</button>${right || ""}</div></header>${UI.help ? helpPanel() : ""}${UI.tut != null ? tutPanel() : ""}`;
   }
   const TUT = [
     { img: "img/hub_hero.jpg", h: "Your mission", p: ["A brand-new continent needs borders. Your team is in charge of drawing them.", "Your goal: draw borders that can hold up for years without war."] },
@@ -286,14 +368,15 @@
       + (UI.term && (p.includes("[[" + UI.term + "]]") || p.includes("[[" + UI.term + "|")) ? `<div class="defbox" role="status"><b>${esc(UI.term)}</b>${esc(stop.terms[UI.term])}</div>` : "")).join("");
   }
   function briefStep(stop) {
-    const d = st(stop.id), n = stop.story.length, pg = Math.min(UI.pg || 0, n - 1);
+    const d = st(stop.id), ns = stop.story.length, n = ns + (stop.bid ? 1 : 0), pg = Math.min(UI.pg || 0, n - 1), onID = pg === ns;
     const heard = (v) => !v.more || (d.heard || []).includes(v.id);
     const termsOn = (p) => (p.match(/\[\[([^\]|]+)/g) || []).map((x) => x.slice(2));
     const pageDone = (p) => termsOn(p).every((t) => d.terms.includes(t));
-    const tabs = stop.voices.map((v, i) => [`v${i}`, v.name + (heard(v) ? " ✓" : "")]).concat([["facts", "Key numbers"]]);
+    const tabs = stop.voices.map((v, i) => [`v${i}`, v.name + (heard(v) ? " ✓" : "")]).concat([["facts", "Key numbers"]]).concat(bidOk(stop) && stop.bid ? [["bid", "Boundary ID"]] : []);
     const tab = tabs.some((t) => t[0] === UI.vtab) ? UI.vtab : "v0";
     let panel;
-    if (tab === "facts") panel = `<div class="facts">${stop.facts.map((f) => `<div class="fact"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>`;
+    if (tab === "bid") panel = idCard(stop);
+    else if (tab === "facts") panel = `<div class="facts">${stop.facts.map((f) => `<div class="fact"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</div>`;
     else {
       const v = stop.voices[+tab.slice(1)];
       panel = `<div class="voice"><div class="pic">${pic(v.img, (v.noVoice ? "Empty bench facing a fence" : v.name + " portrait"))}</div>
@@ -301,11 +384,21 @@
       ${v.more ? (heard(v) ? `<div class="more">${v.more.map((l) => `<q>${esc(l)}</q>`).join("")}</div>` : `<button type="button" class="btn sm hear" data-act="hear" data-v="${v.id}">${v.noVoice ? "Read the station note" : "Hear more from " + esc(v.name)}</button>`) : ""}</div></div>`;
     }
     const pager = `<div class="pager"><button type="button" class="btn sm" data-act="pg" data-i="${pg - 1}" ${pg ? "" : "disabled"}>‹ Back</button>
-      <span class="dots" aria-label="Part ${pg + 1} of ${n}">${stop.story.map((p, k) => `<button type="button" class="dot ${k === pg ? "on" : ""} ${pageDone(p) ? "" : "todo"}" data-act="pg" data-i="${k}" aria-label="Part ${k + 1}${pageDone(p) ? "" : ", has terms to tap"}"></button>`).join("")}</span>
-      <button type="button" class="btn sm ${pg < n - 1 ? "primary" : ""}" data-act="pg" data-i="${pg + 1}" ${pg < n - 1 ? "" : "disabled"}>Next ›</button></div>`;
+      <span class="dots" aria-label="Part ${pg + 1} of ${n}">${stop.story.map((p, k) => `<button type="button" class="dot ${k === pg ? "on" : ""} ${pageDone(p) ? "" : "todo"}" data-act="pg" data-i="${k}" aria-label="Part ${k + 1}${pageDone(p) ? "" : ", has terms to tap"}"></button>`).join("")}${stop.bid ? `<button type="button" class="dot idot ${onID ? "on" : ""} ${bidOk(stop) ? "" : "todo"}" data-act="pg" data-i="${ns}" aria-label="Boundary ID">ID</button>` : ""}</span>
+      <button type="button" class="btn sm ${pg < n - 1 ? "primary" : ""}" data-act="pg" data-i="${pg + 1}" ${pg < n - 1 ? "" : "disabled"}>${pg === ns - 1 && stop.bid ? "Boundary ID ›" : "Next ›"}</button></div>`;
+    let idPage = "";
+    if (onID) {
+      const b = stop.bid, a = d.bid || {}, dOk = a.d === b.dispute, cOk = a.c != null && b.opts[a.c][1];
+      idPage = bidOk(stop) ? `<p style="font-size:16px"><b>✓ Matched.</b> Here is this stop's Boundary ID. You can find it again in the tabs on the right.</p>${idCard(stop)}`
+        : `<p style="font-size:16px">Connect the dispute to the boundary type that caused it.</p>
+        <div class="idq"><b>1. What kind of dispute does this stop show?</b><div class="row" style="gap:6px">${DISPUTES.map((x, i) => `<button type="button" class="chip sm ${a.d === i ? (dOk ? "right" : "wrong") : ""}" aria-pressed="${a.d === i}" data-act="bidd" data-i="${i}">${esc(x)}</button>`).join("")}</div>
+        ${a.d != null ? `<span class="why"><b>${dOk ? "Correct." : "Not quite. Try again."}</b> ${esc(DISPUTES[a.d])} means ${esc(DISPUTE_KEY[DISPUTES[a.d]])}.</span>` : `<span class="small">Definitional = what the words mean · Locational = where the line goes · Operational = how it works · Allocational = who gets the resources</span>`}</div>
+        <div class="idq"><b>2. ${esc(b.q)}</b>${b.opts.map((o, i) => `<label class="opt ${a.c === i ? (o[1] ? "right" : "wrong") : ""}"><input type="radio" name="bidc" data-act="bidc" data-i="${i}" ${a.c === i ? "checked" : ""}> ${esc(o[0])}</label>`).join("")}
+        ${a.c != null && !cOk ? `<span class="why"><b>Not quite. Try again.</b> Look back at the blue terms in the story.</span>` : ""}</div>`;
+    }
     return `<main class="main">${bg(stop.bg.a, "Background A (day): " + stop.bgLabel.a)}
       <section class="panel grow stack brief"><div class="mission"><b>Your mission at this stop</b>Be ready to answer: ${esc(stop.think)}</div><h1>${esc(stop.heading)}</h1>
-        <div class="story">${storyHTML(stop)}</div>${pager}</section>
+        ${onID ? `<div class="stack idpage">${idPage}</div>` : `<div class="story">${storyHTML(stop)}</div>`}${pager}</section>
       <aside class="panel side stack voices"><div class="tabs" role="tablist">${tabs.map((t) => `<button type="button" role="tab" aria-selected="${t[0] === tab}" class="${t[0] === tab ? "on" : ""}" data-act="vtab" data-v="${t[0]}">${esc(t[1])}</button>`).join("")}</div>${panel}</aside>
     </main>`;
   }
@@ -315,7 +408,7 @@
     const chips = m.layers.map((l, i) => `<button type="button" class="chip ${i === UI.layer ? "on" : ""}" aria-pressed="${i === UI.layer}" data-act="layer" data-i="${i}">${esc(l.name)}${d.layers.includes(l.key) ? " ✓" : ""}</button>`).join("")
       + `<button type="button" class="chip fault ${UI.fault ? "on" : ""}" aria-pressed="${UI.fault}" data-act="fault">Fault lines</button>`;
     const src = stop.source;
-    const sourceCard = `<button type="button" class="card ink srcmini" data-act="srcopen"><div class="art">${pic(src.img, "Source document")}</div><span class="stack" style="gap:4px;text-align:left"><span class="kicker acc">Read the source</span><strong>${esc(src.title)}</strong><span class="small">Tap to open</span></span></button>`
+    const sourceCard = `<button type="button" class="btn sm srcbtn" data-act="srcopen" title="${esc(src.title)}">📜 Read the source</button>`
       + (UI.src ? `<div class="overlay"><div class="helpcard" role="dialog" aria-modal="true" aria-labelledby="srctitle" data-stop>
         <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="srctitle">${esc(src.title)}</h2><button type="button" class="btn" data-act="srcopen">Close</button></div>
         <div class="srcbody"><div class="art">${pic(src.img, "Source document")}</div><div class="stack"><p style="font-size:17px">${esc(src.excerpt)}</p>
@@ -334,13 +427,12 @@
     }).join("");
     const answered = d.mapAns != null ? `<span class="why"><b>${q.opts[d.mapAns][1] ? "Correct." : "Not quite."}</b> ${esc(q.why)}</span>` : "";
     return `<main class="main">${bg(stop.bg.b, "Background B (aerial): " + stop.bgLabel.b)}
-      <section class="panel grow stack"><div class="row" style="justify-content:space-between"><h1>Peel back the layers</h1></div>
-        <div class="row" role="group" aria-label="Map layers">${chips}</div>
-        <p class="small">Tap any hexagon to see what is there.</p><div class="mapfit">${svg}</div><div class="legend">${legend}<span><i style="background:#1E2A2F"></i>Border</span>${UI.fault ? '<span><i style="background:#B4461A"></i>Fault line</span>' : ""}</div>
-        ${UI.fault ? `<p class="small">${esc(m.faultNote)}</p>` : ""}${answered}
+      <section class="panel grow stack mappanel"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div class="row" role="group" aria-label="Map layers" style="gap:6px">${chips}</div>${sourceCard}</div>
+        <div class="mapfit">${svg}</div>
       </section>
-      <aside class="panel clear side stack">${sourceCard}
-        <div class="card"><strong style="font-size:16px;line-height:1.4">${esc(q.q)}</strong><div class="stack" style="gap:8px">${opts}</div>${answered ? '<span class="small">See the answer under the map.</span>' : ""}</div></aside>
+      <aside class="panel side stack mapside"><span class="kicker">Map key · tap any hexagon to see what is there</span><div class="legend">${legend}<span><i style="background:#1E2A2F"></i>Border</span>${UI.fault ? '<span><i style="background:#B4461A"></i>Fault line</span>' : ""}</div>
+        ${UI.fault ? `<p class="small" style="font-size:14px"><b>Fault lines:</b> ${esc(m.faultNote)}</p>` : ""}
+        <div class="card"><strong style="font-size:15px;line-height:1.35">${esc(q.q)}</strong><div class="stack" style="gap:6px">${opts}</div>${answered}</div></aside>
     </main>`;
   }
   function sceneStep(stop) {
@@ -410,6 +502,7 @@
       <span><b>Surface:</b> ${hq.surface} · ${scaleLabel(hq.surface)} &nbsp; <b>Pressure:</b> ${esc(hq.pressure)} &nbsp; <b>Source:</b> ${esc(hq.source)}</span>
       <span class="small">${esc(hq.note)}</span>
       <span style="font-size:14px">Yours: ${avgSurface(stop).toFixed(1)} · ${esc(d.pressure)} · ${esc(d.source)}. Disagreeing with HQ is fine if your evidence supports it.</span>
+      ${idCard(stop, true)}
       <label class="small" for="think"><b>Think:</b> ${esc(stop.think)}</label><textarea id="think" rows="2" data-bind="stops.${stop.id}.think">${esc(d.think)}</textarea></div>`;
   }
 
@@ -429,7 +522,7 @@
   /* ---------------------------------------------------------------- HAZARD */
   const SURF_COLORS = ["#2563A8", "#5E8CC4", "#D98A4E", "#C4632B", "#9E3812"];
   function hazard() {
-    const bars = STOPS.map((s) => { const a = avgSurface(s); return `<span style="font-size:15px">${s.num ? s.num + " · " : ""}${esc(s.short)}</span>
+    const bars = STOPS.map((s) => { const a = avgSurface(s); return `<span style="font-size:15px">${s.num ? s.num + " · " : ""}${esc(s.short)}${s.bid ? `<small class="bidmini">${esc(s.bid.types[0][1])} → ${esc(DISPUTES[s.bid.dispute])}</small>` : ""}</span>
       <div class="bar"><div style="width:${(a / 5) * 100}%;background:${SURF_COLORS[Math.max(0, Math.round(a) - 1)]}"></div></div><span style="font-size:14px;${/High|Locked/.test(st(s.id).pressure || "") ? "font-weight:700" : ""}">${esc(st(s.id).pressure || "–")}</span>`; }).join("");
     const rank = S.rank.map((r, i) => `<div class="rankitem"><span>${esc(r)}</span><button type="button" aria-label="Move up" data-act="rank" data-i="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" aria-label="Move down" data-act="rank" data-i="${i}" data-d="1" ${i === S.rank.length - 1 ? "disabled" : ""}>↓</button></div>`).join("");
     return `${top("Wrap-up · Hazard map", hubLink)}<main class="main plain">
@@ -722,6 +815,7 @@
     const html = v === "stop" ? stopScreen() : v === "compare" ? compareScreen() : v === "hazard" ? hazard() : v === "survey" ? survey() : v === "after" ? aftershocks() : v === "exit" ? exitScreen() : v === "report" ? reportScreen() : hub();
     $("#app").className = "app" + (v === "report" || v === "hub" ? "" : " fit") + (v === "hub" ? " hubv" : "");
     $("#app").innerHTML = html;
+    requestAnimationFrame(placeCoach);
     document.title = "Fault Lines" + (v === "stop" ? ": " + STOP_BY_ID[S.view.id].title : "");
   }
   function setPath(path, val) {
@@ -768,6 +862,8 @@
       case "open": { const s = STOP_BY_ID[id]; const firstOpen = s.steps.find((x) => !stepOk(s, x)) || s.steps[0]; go({ s: "stop", id, step: isDone(id) ? s.steps[0] : firstOpen }); return; }
       case "step": S.view.step = t.getAttribute("data-step"); UI.term = null; UI.hex = null; UI.flip = false; UI.fault = false; UI.layer = 0; UI.clue = null; UI.pg = 0; UI.vtab = "v0"; UI.src = false; UI.showHQ = st(S.view.id).done && S.view.step === "read"; if (S.view.step === "map") markLayer(); save(); render(); window.scrollTo(0, 0); return;
       case "tut": UI.tut = 0; UI.help = false; break;
+      case "guide": S.guide = !S.guide; S.guideHint = true; break;
+      case "coachack": { const v = t.getAttribute("data-v"); if (v === "mission") UI.missionAck = true; if (v === "guidehint") S.guideHint = true; break; }
       case "tutgo": UI.tut = i; break;
       case "tutdone": UI.tut = null; S.tutSeen = true; break;
       case "hear": { const v = t.getAttribute("data-v"); d.heard = d.heard || []; if (!d.heard.includes(v)) d.heard.push(v); else d.heard = d.heard.filter((x) => x !== v); break; }
@@ -777,6 +873,8 @@
       case "flip": UI.flip = !UI.flip; break;
       case "srcopen": UI.src = !UI.src; break;
       case "pg": UI.pg = i; UI.term = null; break;
+      case "bidd": d.bid = d.bid || {}; d.bid.d = i; break;
+      case "bidc": d.bid = d.bid || {}; d.bid.c = i; break;
       case "vtab": UI.vtab = t.getAttribute("data-v"); break;
       case "mapans": d.mapAns = i; break;
       case "clue": UI.clue = i; break;
@@ -847,6 +945,7 @@
   document.addEventListener("pointerup", () => { if (!painting) return; painting = false; S.sv.borders = pruneBorders(); save(); const y = window.scrollY; render(); window.scrollTo(0, y); });
   function pruneBorders() { const A = analyze(), out = {}; Object.keys(A.pairs).forEach((pk) => { if (S.sv.borders[pk]) out[pk] = S.sv.borders[pk]; }); const pr = {}; Object.keys(S.sv.pred).forEach((pk) => { if (A.pairs[pk] || pk === "sea") pr[pk] = S.sv.pred[pk]; }); S.sv.pred = pr; return out; }
 
+  window.addEventListener("resize", () => placeCoach());
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && UI.src) { UI.src = false; render(); return; }
     if (e.key === "Escape" && (UI.help || UI.tut != null)) { if (UI.tut != null) S.tutSeen = true; UI.help = false; UI.tut = null; save(); render(); } });
   if (S.view.s === "stop" && !STOP_BY_ID[S.view.id]) S.view = { s: "hub" };
