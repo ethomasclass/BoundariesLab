@@ -508,3 +508,15 @@ button.sensor{width:100%;display:flex;flex-direction:row;gap:10px;align-items:fl
 @media (prefers-reduced-motion:reduce){.coach,.coach-target{animation:none}}
 .helpbtn.on{background:#F0A35E;color:var(--ink);border-color:#F0A35E}
 .coach{pointer-events:none}.coach button{pointer-events:auto}
+
+/* progressive story */
+.brief{overflow:hidden!important}
+.brief .story{flex:1 1 auto;min-height:0;overflow:auto;padding-right:6px;scroll-behavior:smooth}
+.brief .story p{font-size:18px;line-height:1.6;transition:filter .35s,opacity .35s}
+.brief .story p.read{opacity:.72}
+.brief .story p.cur{opacity:1}
+.brief .story p.blur{filter:blur(5px);opacity:.55;user-select:none}
+.brief .story p.blur .term{pointer-events:none}
+.brief .story p.nextup{cursor:pointer}
+.brief .story p.nextup:hover{filter:blur(3px);opacity:.7}
+@media (prefers-reduced-motion:reduce){.brief .story p{transition:none}.brief .story{scroll-behavior:auto}}

@@ -180,7 +180,7 @@
       const ns = stop.story.length, pg = Math.min(UI.pg || 0, ns + (stop.bid ? 1 : 0) - 1);
       if (stop.id === "s0" && pg === 0 && !UI.missionAck) return { sel: ".mission", text: "Start here. This is the question you should be able to answer by the end of the stop.", ack: "mission" };
       if (pg < ns && document.querySelector("button.term:not(.seen)")) return { sel: "button.term:not(.seen)", text: "Tap the blue word to see what it means." };
-      if (pg < ns) return { sel: ".pager > button:last-child", text: pg === ns - 1 ? "Done reading. Tap here for the Boundary ID check." : "Tap Next to read the next part." };
+      if (pg < ns) return { sel: ".pager > button:last-child", text: pg === ns - 1 ? "Done reading. Tap here for the Boundary ID check." : "Tap Next (or the blurry paragraph) to read the next part." };
       if (stop.bid && !bidOk(stop)) return { sel: ".idq", text: "Match the dispute to the boundary type that caused it. If you miss, just try again." };
       const un = stop.voices.findIndex((x) => x.more && !(d.heard || []).includes(x.id));
       if (un >= 0) return UI.vtab === "v" + un && document.querySelector("[data-act=hear]") ? { sel: "[data-act=hear]", text: "Tap to hear more from this person." } : { sel: `[data-act=vtab][data-v="v${un}"]`, text: "Now meet the people who live here. Tap their name." };
@@ -363,9 +363,17 @@
   function storyHTML(stop) {
     const d = st(stop.id);
     const pg = Math.min(UI.pg || 0, stop.story.length - 1);
-    return [stop.story[pg]].map((p) => "<p>" + esc(p).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m0, term, shown) =>
-      `<button type="button" class="term ${d.terms.includes(term) ? "seen" : ""} ${UI.term === term ? "open" : ""}" aria-expanded="${UI.term === term}" data-act="term" data-term="${esc(term)}">${esc(shown || term)}</button>`) + "</p>"
-      + (UI.term && (p.includes("[[" + UI.term + "]]") || p.includes("[[" + UI.term + "|")) ? `<div class="defbox" role="status"><b>${esc(UI.term)}</b>${esc(stop.terms[UI.term])}</div>` : "")).join("");
+    const termBtn = (live) => (m0, term, shown) => live
+      ? `<button type="button" class="term ${d.terms.includes(term) ? "seen" : ""} ${UI.term === term ? "open" : ""}" aria-expanded="${UI.term === term}" data-act="term" data-term="${esc(term)}">${esc(shown || term)}</button>`
+      : `<span class="term">${esc(shown || term)}</span>`;
+    return stop.story.map((p, k) => {
+      if (k > pg) {
+        const nextUp = k === pg + 1;
+        return `<p class="blur ${nextUp ? "nextup" : ""}" aria-hidden="true" ${nextUp ? `data-act="pg" data-i="${k}" title="Tap to read the next part"` : ""}>${esc(p).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, termBtn(false))}</p>`;
+      }
+      return `<p class="${k === pg ? "cur" : "read"}">${esc(p).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, termBtn(true))}</p>`
+        + (UI.term && (p.includes("[[" + UI.term + "]]") || p.includes("[[" + UI.term + "|")) ? `<div class="defbox" role="status"><b>${esc(UI.term)}</b>${esc(stop.terms[UI.term])}</div>` : "");
+    }).join("");
   }
   function briefStep(stop) {
     const d = st(stop.id), ns = stop.story.length, n = ns + (stop.bid ? 1 : 0), pg = Math.min(UI.pg || 0, n - 1), onID = pg === ns;
@@ -815,7 +823,12 @@
     const html = v === "stop" ? stopScreen() : v === "compare" ? compareScreen() : v === "hazard" ? hazard() : v === "survey" ? survey() : v === "after" ? aftershocks() : v === "exit" ? exitScreen() : v === "report" ? reportScreen() : hub();
     $("#app").className = "app" + (v === "report" || v === "hub" ? "" : " fit") + (v === "hub" ? " hubv" : "");
     $("#app").innerHTML = html;
-    requestAnimationFrame(placeCoach);
+    requestAnimationFrame(() => {
+      const cur = document.querySelector(".story p.cur"), box = document.querySelector(".brief .story");
+      if (cur && box && UI.scrollStory) { box.scrollTo({ top: Math.max(0, cur.offsetTop - box.offsetTop - 8), behavior: "smooth" }); UI.scrollStory = false; }
+      const db = document.querySelector(".story .defbox"); if (db && box) { const r = db.getBoundingClientRect(), br = box.getBoundingClientRect(); if (r.bottom > br.bottom) box.scrollBy({ top: r.bottom - br.bottom + 8, behavior: "smooth" }); }
+      placeCoach();
+    });
     document.title = "Fault Lines" + (v === "stop" ? ": " + STOP_BY_ID[S.view.id].title : "");
   }
   function setPath(path, val) {
@@ -872,7 +885,7 @@
       case "fault": UI.fault = !UI.fault; if (UI.fault) d.faultSeen = true; break;
       case "flip": UI.flip = !UI.flip; break;
       case "srcopen": UI.src = !UI.src; break;
-      case "pg": UI.pg = i; UI.term = null; break;
+      case "pg": UI.scrollStory = i > (UI.pg || 0); UI.pg = i; UI.term = null; break;
       case "bidd": d.bid = d.bid || {}; d.bid.d = i; break;
       case "bidc": d.bid = d.bid || {}; d.bid.c = i; break;
       case "vtab": UI.vtab = t.getAttribute("data-v"); break;
