@@ -42,7 +42,8 @@
   window.imgFail = function (el) {
     const d = document.createElement("div");
     d.className = "ph";
-    d.innerHTML = "<strong>FLOW ASSET</strong><span>" + esc(el.getAttribute("data-label") || "") + "</span><span>" + esc(el.getAttribute("src")) + "</span>";
+    d.innerHTML = UNLOCK ? "<strong>MISSING ART</strong><span>" + esc(el.getAttribute("data-label") || "") + "</span><span>" + esc(el.getAttribute("src")) + "</span>" : "<span>" + esc((el.getAttribute("data-label") || "").replace(/^[^:]*:\s*/, "")) + "</span>";
+    d.classList.add(UNLOCK ? "dev" : "soft");
     el.replaceWith(d);
   };
   const pic = (src, label, alt) => `<img src="${esc(src)}" alt="${esc(alt || "")}" data-label="${esc(label || "")}" onerror="imgFail(this)">`;
@@ -467,6 +468,12 @@
     }
     if (A) Object.keys(A.pairs).forEach((pk) => A.pairs[pk].forEach(([a, b]) => { const e = sharedEdge(g, a, b); edges += line(e, "", 'stroke="#1E2A2F" stroke-width="4" stroke-linecap="round" pointer-events="none"'); if (S.sv.sel === pk) sel += line(e, "", 'stroke="#B4461A" stroke-width="8" stroke-linecap="round" pointer-events="none"'); }));
     let extra = "";
+    if (!L.lang && !L.rel) {
+      const sums = {};
+      landHexes.forEach(([c, r]) => { const o = own[k(c, r)]; if (o == null || CT[r][c] === "I") return; const [x, y] = g.center(c, r); const t = (sums[o] = sums[o] || [0, 0, 0]); t[0] += x; t[1] += y; t[2]++; });
+      Object.keys(sums).forEach((o) => { const [sx, sy, n] = sums[o]; if (n < 3) return;
+        extra += `<text x="${(sx / n).toFixed(0)}" y="${(sy / n).toFixed(0)}" text-anchor="middle" dominant-baseline="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="17" fill="#1E2A2F" stroke="#fff" stroke-width="4" paint-order="stroke" pointer-events="none">${esc(sName(+o))}</text>`; });
+    }
     if (L.old) { const x = g.center(CONTINENT.oldLine, 0)[0]; extra += `<line x1="${x.toFixed(1)}" y1="20" x2="${x.toFixed(1)}" y2="${(g.H - 20).toFixed(1)}" stroke="#5A4A2E" stroke-width="3" stroke-dasharray="10 8" pointer-events="none"/>`; }
     if (L.out) extra += `<text x="${(g.W / 2).toFixed(0)}" y="16" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#1E2A2F">▲ Northern power</text><text x="${(g.W - 8).toFixed(0)}" y="${(g.H / 2).toFixed(0)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#1E2A2F" transform="rotate(90 ${(g.W - 8).toFixed(0)} ${(g.H / 2).toFixed(0)})">Eastern power ▶</text>`;
     return `<div class="mapbox"><svg id="cmap" viewBox="0 0 ${g.W.toFixed(0)} ${g.H.toFixed(0)}" role="img" aria-label="Hex map of the new continent">${hexes}${marks}${edges}${sel}${extra}</svg></div>`;
@@ -498,7 +505,10 @@
     if (tab === "draw") {
       left = `<div class="tools"><span class="kicker">How many states?</span><div class="row">${[4, 5].map((n) => `<button type="button" class="chip ${sv.n === n ? "on" : ""}" data-act="svn" data-n="${n}">${n}</button>`).join("")}</div>
         <span class="kicker">Paint with</span>${Array.from({ length: sv.n }, (_, i) => `<button type="button" class="swatch ${sv.cur === i ? "on" : ""}" data-act="svcur" data-i="${i}"><i style="background:${STATE_COLORS[i]}"></i><span data-sname="${i}">${esc(sName(i))}</span></button>`).join("")}
-        <button type="button" class="swatch ${sv.cur === -1 ? "on" : ""}" data-act="svcur" data-i="-1"><i style="background:#fff;border:2px solid #8A8F94"></i>Erase</button>${layers}</div>`;
+        <button type="button" class="swatch ${sv.cur === -1 ? "on" : ""}" data-act="svcur" data-i="-1"><i style="background:#fff;border:2px solid #8A8F94"></i>Erase</button>
+        <span class="kicker">Tool</span><div class="row" style="gap:6px"><button type="button" class="chip ${UI.svTool === "paint" ? "on" : ""}" aria-pressed="${UI.svTool === "paint"}" data-act="svtool" data-t="paint">Brush</button><button type="button" class="chip ${UI.svTool === "fill" ? "on" : ""}" aria-pressed="${UI.svTool === "fill"}" data-act="svtool" data-t="fill">Fill</button></div>
+        <span class="small">${UI.svTool === "fill" ? "Fill colors every touching hex of the same kind. Outline a state with the brush, then fill inside it." : "Tap a hex, or hold and drag across hexes."}</span>
+        <button type="button" class="chip" data-act="svclear">${UI.confirmClear ? "Tap again to clear" : "Clear the map"}</button>${layers}</div>`;
       right = `<div class="card"><strong>Name your states</strong>${Array.from({ length: sv.n }, (_, i) => `<label class="row" style="gap:8px;flex-wrap:nowrap"><i style="width:16px;height:16px;border-radius:4px;background:${STATE_COLORS[i]};flex-shrink:0"></i><input type="text" data-bind="sv.names.${i}" value="${esc(sv.names[i])}" placeholder="State ${i + 1}" autocomplete="off"></label>`).join("")}</div>
         <div class="card checklist"><strong>Commission checklist</strong>
         <div class="${allClaimed ? "ok" : "no"}">${allClaimed ? "✓" : "○"} Every land hex claimed (${claimed} of ${landHexes.length}, islands too)</div>
@@ -506,11 +516,16 @@
         <p class="small">Click or drag across hexes to paint. Look at every layer before you draw: where would a line cut a group, a river, or a resource?</p>`;
       hint = gate.label && canLabel ? "" : "Paint every hex, then label the borders"; next = `<button type="button" class="btn primary" data-act="svtab" data-t="label" ${gate.label ? "" : "disabled"}>Next: Label borders</button>`;
     }
+    if (tab === "label" && !sv.sel) { const f = Object.keys(A.pairs).find((pk) => { const b = sv.borders[pk] || {}; return !(b.type && b.func && b.status); }); if (f) sv.sel = f; }
     if (tab === "label") {
+      const firstOpen = pks.find((pk) => { const b = sv.borders[pk] || {}; return !(b.type && b.func && b.status); });
+      const openPk = sv.sel && pks.includes(sv.sel) ? sv.sel : firstOpen;
       const rows = pks.map((pk) => { const b = sv.borders[pk] || {}, info = A.pairInfo[pk];
+        if (pk !== openPk) { const done = b.type && b.func && b.status;
+          return `<button type="button" class="borderrow closed ${done ? "done" : ""}" data-act="svsel" data-pk="${pk}"><span><b>${done ? "✓ " : "○ "}${esc(pairName(pk))}</b></span><span class="small">${done ? esc(b.type + " · " + b.func + " · " + b.status) : "Tap to label"}</span></button>`; }
         const pings = []; if (info.oil) pings.push("splits the oil field"); if (info.river) pings.push("crosses the river"); if (info.splitsLang.length) pings.push("splits " + info.splitsLang.join(" and ")); if (info.mountain) pings.push("runs through mountains");
-        const sel = (field, list) => `<select data-bind="sv.borders.${pk}.${field}" aria-label="${field}"><option value="">${field === "type" ? "How made?" : field === "func" ? "Who crosses?" : "How far?"}</option>${list.map((o) => `<option ${b[field] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-        return `<div class="borderrow ${sv.sel === pk ? "sel" : ""}"><button type="button" class="chip ${sv.sel === pk ? "on" : ""}" data-act="svsel" data-pk="${pk}" style="text-align:left">${esc(pairName(pk))}</button>${sel("type", BORDER_TYPES)}${sel("func", BORDER_FUNCTIONS)}${sel("status", BORDER_STATUS)}
+        const grp = (field, title, list) => `<div class="cgroup" role="group" aria-label="${title}"><span class="small"><b>${title}</b></span><div class="row" style="gap:6px">${list.map((o) => `<button type="button" class="chip sm ${b[field] === o ? "on" : ""}" aria-pressed="${b[field] === o}" data-act="bset" data-pk="${pk}" data-f="${field}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`;
+        return `<div class="borderrow sel"><strong style="font-size:16px">${esc(pairName(pk))} <span class="small">(highlighted on the map)</span></strong>${grp("type", "How was it made?", BORDER_TYPES)}${grp("func", "Who can cross?", BORDER_FUNCTIONS)}${grp("status", "How far did you mark it?", BORDER_STATUS)}
           ${pings.length ? `<div class="alert" style="grid-column:1/-1"><b>Sensor ping:</b> this line ${pings.join(", ")}.</div>` : ""}</div>`; }).join("");
       left = `<div class="tools">${layers}</div>`;
       right = `<div class="stack"><strong>Label every border</strong><p class="small">Pick a border to highlight it. Say how it was made, who can cross, and how far you went in marking it.</p>${rows}
@@ -539,7 +554,7 @@
       hint = canGo ? "" : "Predict every line"; next = `<button type="button" class="btn primary" data-act="startaf" ${canGo || UNLOCK ? "" : "disabled"}>Lock borders, start aftershocks</button>`;
     }
     return `${top("Build · Survey the new continent", hubLink)}${nav}<main class="main plain">${tab === "draw" ? left : ""}
-      <section class="grow stack" style="flex:999 1 480px">${continentSVG(A)}</section>
+      <section class="grow stack mapcol" style="flex:999 1 480px">${continentSVG(A)}</section>
       <aside class="side stack" style="flex:1 1 400px">${tab !== "draw" ? left.replace('class="tools"', 'class="stack"') : ""}${right}</aside></main>
       <footer class="foot"><button type="button" class="btn" data-act="hazard">Hazard map</button><span class="hint">${hint}</span>${next}</footer>`;
   }
@@ -601,8 +616,22 @@
       <p style="font-size:17px">Choose one border you drew. Using the thesis frame, explain why you chose its type, and support it with evidence from two different stops.</p>
       <label class="stack" style="gap:4px"><span style="font-weight:700">Border</span><select data-bind="frq.pair"><option value="">Choose a border</option>${opts}</select></label>
       ${fld("although", "Although... (the best point for the other side)")}${fld("claim", "...I chose this type of border...")}${fld("because1", "...because... (evidence from one stop)")}${fld("because2", "...and because... (evidence from a different stop)")}
+      ${frqCheck()}
       <div class="card"><span class="small">Example on a different topic: Although summer break gives students time to rest, schools should shorten it because students forget less over a shorter break and teachers spend less time reviewing in the fall.</span></div></section></main>
       <footer class="foot"><button type="button" class="btn" data-act="after">Aftershocks</button><span class="hint"></span><button type="button" class="btn primary" data-act="report">See the report</button></footer>`;
+  }
+  function frqCheck() {
+    const f = S.frq, all = [f.claim, f.because1, f.because2].join(" ").toLowerCase();
+    const typeWords = ["antecedent", "subsequent", "superimposed", "consequent", "geometric", "physical", "cultural", "open", "controlled", "militarized", "demarcated", "delimited", "defined"];
+    const stopHits = STOPS.filter((s) => [s.short, s.title].concat(s.short.split(" ")).some((w) => w.length > 4 && all.includes(w.toLowerCase()))).length;
+    const checks = [
+      ["You chose a border", !!f.pair],
+      ["Your claim names a boundary type (like geometric or physical consequent)", typeWords.some((w) => f.claim.toLowerCase().includes(w))],
+      ["You gave a real point for the other side in “Although”", f.although.trim().length >= 15],
+      ["Your evidence names at least two different stops", stopHits >= 2],
+      ["Each “because” is a full sentence", f.because1.trim().length >= 25 && f.because2.trim().length >= 25]
+    ];
+    return `<div class="card ink" id="frqcheck"><strong>Self-check</strong>${checks.map((c) => `<span class="task ${c[1] ? "done" : ""}"><i aria-hidden="true">${c[1] ? "✓" : ""}</i>${esc(c[0])}</span>`).join("")}</div>`;
   }
   function reportScreen() {
     const A = analyze(), names = S.names.filter((x) => x.trim()).join(" + ") || "[names]";
@@ -650,6 +679,7 @@
       const left = tasks(stop, "read").filter((t) => !t[1]).length, hint = document.querySelector(".foot .hint");
       if (hint) { hint.textContent = left ? `${left} task${left > 1 ? "s" : ""} left` : "All tasks done. Go on!"; hint.classList.toggle("ready", !left); }
     }
+    if (/^frq\./.test(b)) { const box = document.getElementById("frqcheck"); if (box) box.outerHTML = frqCheck(); }
     if (/^sv\.names\./.test(b)) {
       const i = b.split(".")[2];
       document.querySelectorAll('[data-sname="' + i + '"]').forEach((el) => (el.textContent = sName(+i)));
@@ -667,6 +697,7 @@
       return;
     }
     const act = t.getAttribute("data-act"), id = t.getAttribute("data-id"), i = +t.getAttribute("data-i");
+    if (act !== "svclear") UI.confirmClear = false;
     const stop = S.view.s === "stop" ? STOP_BY_ID[S.view.id] : null, d = stop ? st(stop.id) : null;
     switch (act) {
       case "hub": go({ s: "hub" }); return;
@@ -698,8 +729,13 @@
       case "svtab": UI.svTab = t.getAttribute("data-t"); S.sv.sel = null; if (UI.svTab !== "sea") UI.svLayer.sea = UI.svTab === "predict"; break;
       case "svn": S.sv.n = +t.getAttribute("data-n"); if (S.sv.n === 4) { Object.keys(S.sv.own).forEach((kk) => { if (S.sv.own[kk] === 4) delete S.sv.own[kk]; }); if (S.sv.cur === 4) S.sv.cur = 0; } break;
       case "svcur": S.sv.cur = i; break;
+      case "svtool": UI.svTool = t.getAttribute("data-t"); break;
+      case "svclear": if (!UI.confirmClear) { UI.confirmClear = true; break; } S.sv.own = {}; S.sv.borders = {}; S.sv.pred = {}; UI.confirmClear = false; break;
+      case "bset": { const pk = t.getAttribute("data-pk"), bb = (S.sv.borders[pk] = S.sv.borders[pk] || {}); bb[t.getAttribute("data-f")] = t.getAttribute("data-v"); S.sv.sel = pk;
+        if (bb.type && bb.func && bb.status) { const nx = Object.keys(analyze().pairs).find((p) => { const o = S.sv.borders[p] || {}; return !(o.type && o.func && o.status); }); if (nx) S.sv.sel = nx; }
+        break; }
       case "svlayer": { const kk = t.getAttribute("data-k"); UI.svLayer[kk] = !UI.svLayer[kk]; if (kk === "lang" && UI.svLayer.lang) UI.svLayer.rel = false; if (kk === "rel" && UI.svLayer.rel) UI.svLayer.lang = false; break; }
-      case "svsel": { const pk = t.getAttribute("data-pk"); S.sv.sel = S.sv.sel === pk ? null : pk; break; }
+      case "svsel": { const pk = t.getAttribute("data-pk"); S.sv.sel = UI.svTab === "label" ? pk : (S.sv.sel === pk ? null : pk); break; }
       case "strait": S.sv.strait = i; break;
       case "deal": { const kk = t.getAttribute("data-k"), ix = S.sv.deals.indexOf(kk); if (ix >= 0) S.sv.deals.splice(ix, 1); else if (S.sv.deals.length < 2) S.sv.deals.push(kk); break; }
       case "pred": S.sv.pred[t.getAttribute("data-pk")] = +t.getAttribute("data-n"); break;
@@ -726,11 +762,21 @@
     if (S.sv.cur === -1) delete S.sv.own[kk]; else S.sv.own[kk] = S.sv.cur;
     hx.setAttribute("fill", S.sv.cur === -1 ? "#EFE6CF" : STATE_COLORS[S.sv.cur]);
   }
-  document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("#cmap") && UI.svTab === "draw") { painting = true; paintAt(e.target); e.preventDefault(); } });
+  function fillAt(el) {
+    const hx = el.closest && el.closest("[data-k]"); if (!hx) return;
+    const [c0, r0] = hx.getAttribute("data-k").split(",").map(Number); if (!isLand(c0, r0)) return;
+    const from = S.sv.own[k(c0, r0)], to = S.sv.cur === -1 ? undefined : S.sv.cur; if (from === to) return;
+    const q = [[c0, r0]], seen = new Set([k(c0, r0)]);
+    while (q.length) { const [c, r] = q.pop(); if (to === undefined) delete S.sv.own[k(c, r)]; else S.sv.own[k(c, r)] = to;
+      neighbors(c, r).forEach(([a, b]) => { const kk = k(a, b); if (!seen.has(kk) && isLand(a, b) && CT[b][a] !== "I" && S.sv.own[kk] === from) { seen.add(kk); q.push([a, b]); } }); }
+    S.sv.borders = pruneBorders(); save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+  }
+  document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("#cmap") && UI.svTab === "draw") { e.preventDefault(); if (UI.svTool === "fill") { fillAt(e.target); return; } painting = true; paintAt(e.target); } });
   document.addEventListener("pointermove", (e) => { if (!painting) return; paintAt(document.elementFromPoint(e.clientX, e.clientY)); });
   document.addEventListener("pointerup", () => { if (!painting) return; painting = false; S.sv.borders = pruneBorders(); save(); const y = window.scrollY; render(); window.scrollTo(0, y); });
   function pruneBorders() { const A = analyze(), out = {}; Object.keys(A.pairs).forEach((pk) => { if (S.sv.borders[pk]) out[pk] = S.sv.borders[pk]; }); const pr = {}; Object.keys(S.sv.pred).forEach((pk) => { if (A.pairs[pk] || pk === "sea") pr[pk] = S.sv.pred[pk]; }); S.sv.pred = pr; return out; }
 
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && UI.help) { UI.help = false; render(); } });
   if (S.view.s === "stop" && !STOP_BY_ID[S.view.id]) S.view = { s: "hub" };
   render();
 })();

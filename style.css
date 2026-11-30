@@ -225,3 +225,15 @@ html{scroll-padding-bottom:96px}
 .helpcard{background:var(--paper);border-radius:14px;max-width:760px;width:100%;padding:22px 24px;display:flex;flex-direction:column;gap:12px;cursor:default}
 .keygrid{display:grid;grid-template-columns:170px minmax(0,1fr);gap:6px 14px;font-size:15px}
 @media (max-width:760px){.keygrid{grid-template-columns:1fr}.num.lab{width:58px}}
+
+.borderrow{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.borderrow>.chip{align-self:flex-start}
+.cgroup{display:flex;flex-direction:column;gap:4px}
+.chip.sm{min-height:36px;padding:0 10px;font-size:13px}
+.ph.soft{border:none;border-radius:inherit;background:repeating-linear-gradient(135deg,#E9E5DC 0 12px,#E2DDD2 12px 24px);color:var(--muted);font-family:var(--body);font-size:13px}
+.ph.soft span{background:rgba(244,241,234,.9);padding:4px 8px;border-radius:6px}
+#frqcheck{gap:6px}
+
+.borderrow.closed{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px;text-align:left;font-size:15px;color:var(--ink);cursor:pointer;min-height:48px}
+.borderrow.closed.done b{color:#2E6B46}
+@media (min-width:900px){.mapcol{position:sticky;top:12px;align-self:flex-start}}
