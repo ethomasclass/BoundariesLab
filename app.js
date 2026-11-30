@@ -149,7 +149,7 @@
 
   /* ---------------------------------------------------------------- shared chrome */
   function top(sub, right) {
-    return `<header class="top"><div class="brand"><b>FAULT LINES</b><span>${esc(sub)}</span></div><div class="row" style="gap:18px"><button type="button" class="helpbtn" data-act="help" aria-expanded="${UI.help}">? Readings key</button>${right || ""}</div></header>${UI.help ? helpPanel() : ""}`;
+    return `<header class="top"><div class="brand"><img src="img/icon_seismo.webp" alt="" width="30" height="30" style="align-self:center;filter:brightness(1.6)"><b>FAULT LINES</b><span>${esc(sub)}</span></div><div class="row" style="gap:18px"><button type="button" class="helpbtn" data-act="help" aria-expanded="${UI.help}">? Readings key</button>${right || ""}</div></header>${UI.help ? helpPanel() : ""}`;
   }
   function helpPanel() {
     return `<div class="overlay" data-act="help"><div class="helpcard" role="dialog" aria-modal="true" aria-labelledby="helptitle" data-stop>
@@ -457,13 +457,16 @@
         overlay = `<polygon points="${pts(g.corners(x, y))}" fill="${STATE_COLORS[seaOwner.owner[k(c, r)]]}" fill-opacity="${op}" pointer-events="none"/>`;
       }
       hexes += `<polygon class="hex" points="${pts(g.corners(x, y))}" fill="${fill}" data-k="${k(c, r)}"/>${overlay}`;
-      if (t === "M") marks += `<path d="M${(x - 9).toFixed(1)} ${(y + 6).toFixed(1)} l9 -14 l9 14 z" fill="#8F7D5E" pointer-events="none"/>`;
+      const ic = (name, sz) => `<image href="img/${name}.webp" x="${(x - sz / 2).toFixed(1)}" y="${(y - sz / 2).toFixed(1)}" width="${sz}" height="${sz}" pointer-events="none"/>`;
+      if (t === "M") marks += ic("icon_mountain", 30);
+      if (t === "D") marks += ic("icon_desert", 26);
+      if (t === "I") marks += ic("icon_island", 26);
       if (t === "R") marks += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#2563A8" fill-opacity=".75" pointer-events="none"/>`;
       if (L.res) {
-        if (has(CONTINENT.oil, c, r)) marks += `<rect x="${(x - 5).toFixed(1)}" y="${(y + 2).toFixed(1)}" width="10" height="10" fill="#1E2A2F" pointer-events="none"/>`;
-        if (has(CONTINENT.water, c, r)) marks += `<path d="M${x.toFixed(1)} ${(y - 9).toFixed(1)} l6 8 l-6 8 l-6 -8z" fill="#2563A8" pointer-events="none"/>`;
-        if (has(CONTINENT.mines, c, r)) marks += `<path d="M${(x - 7).toFixed(1)} ${(y + 7).toFixed(1)} l7 -12 l7 12z" fill="#B4461A" pointer-events="none"/>`;
-        if (has(CONTINENT.pocket, c, r)) marks += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="none" stroke="#1E2A2F" stroke-width="2.5" pointer-events="none"/>`;
+        if (has(CONTINENT.oil, c, r)) marks += ic("icon_oil", 30);
+        if (has(CONTINENT.water, c, r)) marks += ic("icon_spring", 30);
+        if (has(CONTINENT.mines, c, r)) marks += ic("icon_mine", 30);
+        if (has(CONTINENT.pocket, c, r)) marks += ic("icon_town", 30);
       }
     }
     if (A) Object.keys(A.pairs).forEach((pk) => A.pairs[pk].forEach(([a, b]) => { const e = sharedEdge(g, a, b); edges += line(e, "", 'stroke="#1E2A2F" stroke-width="4" stroke-linecap="round" pointer-events="none"'); if (S.sv.sel === pk) sel += line(e, "", 'stroke="#B4461A" stroke-width="8" stroke-linecap="round" pointer-events="none"'); }));
@@ -500,7 +503,7 @@
     const nav = `<nav class="steps">${tabs.map(([t, n]) => `<button type="button" class="${t === tab ? "on" : ""}" data-act="svtab" data-t="${t}" ${gate[t] ? "" : "disabled"}>${n}</button>`).join("")}</nav>`;
     const layerChk = (key, label) => `<label class="row" style="gap:8px;font-size:14px"><input type="checkbox" data-act="svlayer" data-k="${key}" ${UI.svLayer[key] ? "checked" : ""}> ${label}</label>`;
     const layers = `<span class="kicker" style="margin-top:6px">Layers</span>${layerChk("lang", "Language")}${layerChk("rel", "Religion")}${layerChk("res", "Resources")}${layerChk("old", "Old colonial line")}${layerChk("out", "Outside powers")}${layerChk("sea", "Sea zones")}
-      <div class="small" style="line-height:1.5">■ oil · ◆ fresh water · ▲ gold and copper · ○ minority town · ● river · mountains drawn as peaks</div>`;
+      <div class="iconkey">${[["icon_oil", "Oil"], ["icon_spring", "Fresh water"], ["icon_mine", "Gold and copper"], ["icon_town", "Minority town"], ["icon_mountain", "Mountains"], ["icon_desert", "Desert"], ["icon_island", "Islands"]].map(([f, l]) => `<span><img src="img/${f}.webp" alt="" width="24" height="24">${l}</span>`).join("")}<span><i class="riverdot"></i>River</span></div>`;
     let left = "", right = "", hint = "", next = "";
     if (tab === "draw") {
       left = `<div class="tools"><span class="kicker">How many states?</span><div class="row">${[4, 5].map((n) => `<button type="button" class="chip ${sv.n === n ? "on" : ""}" data-act="svn" data-n="${n}">${n}</button>`).join("")}</div>

@@ -237,3 +237,7 @@ html{scroll-padding-bottom:96px}
 .borderrow.closed{flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px;text-align:left;font-size:15px;color:var(--ink);cursor:pointer;min-height:48px}
 .borderrow.closed.done b{color:#2E6B46}
 @media (min-width:900px){.mapcol{position:sticky;top:12px;align-self:flex-start}}
+
+.iconkey{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px}
+.iconkey span{display:inline-flex;align-items:center;gap:4px}
+.riverdot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#2563A8;opacity:.75}
