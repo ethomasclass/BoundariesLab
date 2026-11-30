@@ -136,10 +136,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s1.jpg", label: "Andes pass: marker, river, statue, warships",
       clues: [
-        { label: "A stone marker on a high pass", img: "img/clue_s1_1.webp", expect: "s", why: "Once a line is demarcated on the ground, people know exactly where it is." },
-        { label: "A river that starts east of the highest peaks but flows west", img: "img/clue_s1_2.webp", expect: "p", why: "Here the peaks and the watershed disagree. Which one did the treaty mean?" },
-        { label: "Christ of the Andes statue, 1904", img: "img/clue_s1_3.webp", expect: "s", why: "Both countries chose to mark the settlement with a shared symbol of peace." },
-        { label: "Navy ships near the Beagle Channel, 1978", img: "img/clue_s1_4.webp", expect: "p", why: "The old definitional gap flared up again over islands at the southern tip." }
+        { label: "A stone marker on a high pass", img: "img/clue_s1_1.webp", expect: "s", why: "Once a line is demarcated on the ground, people know exactly where it is.", info: "Teams from both countries hauled stone and iron markers up to the passes and set them right on the line. Some sit more than two miles high, buried in snow for months each year. A marker turns a treaty's words into something you can touch." },
+        { label: "A river that starts east of the highest peaks but flows west", img: "img/clue_s1_2.webp", expect: "p", why: "Here the peaks and the watershed disagree. Which one did the treaty mean?", info: "This river begins on the eastern side of the tallest peaks, yet it flows west to the Pacific. Surveyors found many streams like it in the far south. Follow the peaks, and its source is in Argentina. Follow the watershed, and it's in Chile." },
+        { label: "Christ of the Andes statue, 1904", img: "img/clue_s1_3.webp", expect: "s", why: "Both countries chose to mark the settlement with a shared symbol of peace.", info: "This bronze statue stands about 12,500 feet up, on a pass along the main road between the two countries. Legend says it was cast from melted cannons. Its plaque says the mountains will crumble to dust before the two peoples break their peace." },
+        { label: "Navy ships near the Beagle Channel, 1978", img: "img/clue_s1_4.webp", expect: "p", why: "The old definitional gap flared up again over islands at the southern tip.", info: "In December 1978, both navies sailed toward three small islands at the tip of South America, and Argentina planned a landing. On the day it was set to begin, word came that the Pope would send a mediator, and the attack was called off." }
       ]
     },
     hq: { surface: 2, pressure: "Low", source: "Unclear definition", note: "Real tremors, but arbitration and demarcation let the pressure out." },
@@ -226,10 +226,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s2.jpg", label: "East Africa: straight posts into a lake, market, railway, border trucks",
       clues: [
-        { label: "A ruler-straight line of posts running into Lake Victoria", img: "img/clue_s2_1.webp", expect: "p", why: "A line that ignores land and water is a superimposed, geometric line." },
-        { label: "A Maasai market where people from both sides trade every day", img: "img/clue_s2_2.webp", expect: "s", why: "Daily trade across the line holds communities together." },
-        { label: "A rail line from a mine straight to a port and nowhere else", img: "img/clue_s2_3.webp", expect: "p", why: "Colonial railroads moved resources out, not people between regions." },
-        { label: "Lesotho trucks waiting at a South African checkpoint", img: "img/clue_s2_4.webp", expect: "p", why: "A landlocked enclave depends on its neighbor for every route to the sea." }
+        { label: "A ruler-straight line of posts running into Lake Victoria", img: "img/clue_s2_1.webp", expect: "p", why: "A line that ignores land and water is a superimposed, geometric line.", info: "This straight line was ruled across dry land and then right out into Lake Victoria, Africa's largest lake. Out on the water there are no posts at all. Fishing crews still argue about which side of the line they are on." },
+        { label: "A Maasai market where people from both sides trade every day", img: "img/clue_s2_2.webp", expect: "s", why: "Daily trade across the line holds communities together.", info: "Maasai families on both sides speak the same language, belong to the same clans, and graze cattle on the same lands. Markets near the border draw traders from both countries to buy and sell cattle, beadwork, and food." },
+        { label: "A rail line from a mine straight to a port and nowhere else", img: "img/clue_s2_3.webp", expect: "p", why: "Colonial railroads moved resources out, not people between regions.", info: "Colonial railways often ran from a mine or plantation straight to the coast, so goods could be shipped to Europe. The Uganda Railway, for example, ran from Lake Victoria to the port of Mombasa. Few lines linked one African region to another." },
+        { label: "Lesotho trucks waiting at a South African checkpoint", img: "img/clue_s2_4.webp", expect: "p", why: "A landlocked enclave depends on its neighbor for every route to the sea.", info: "Lesotho sells water, diamonds, and clothing, but every truck must cross South Africa to reach a port. A long line here means late deliveries and lost money. Lesotho even sends water to South Africa through giant mountain tunnels." }
       ]
     },
     hq: { surface: 4, pressure: "High", source: "Outside power", note: "Calm at the table in 1884, but the pressure was stored for a century." },
@@ -310,10 +310,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s3.jpg", label: "US-Canada border: monument, Peace Arch, school bus, booths",
       clues: [
-        { label: "An obelisk monument in a forest clearing", img: "img/clue_s3_1.webp", expect: "s", why: "A demarcated line leaves no doubt about where the border is." },
-        { label: "Peace Arch Park, where families from both sides picnic", img: "img/clue_s3_2.webp", expect: "s", why: "A shared park shows a friendly, low-pressure border." },
-        { label: "Point Roberts teens crossing four times a day for school", img: "img/clue_s3_3.webp", expect: "p", why: "Small pressure: an exclave makes daily life harder, even on a calm border." },
-        { label: "Passport booths at the Blaine crossing", img: "img/clue_s3_4.webp", expect: "p", why: "Small pressure: a controlled border slows trade and travel." }
+        { label: "An obelisk monument in a forest clearing", img: "img/clue_s3_1.webp", expect: "s", why: "A demarcated line leaves no doubt about where the border is.", info: "The US and Canada share a commission whose whole job is keeping the border visible. Its crews repair thousands of monuments like this one and clear trees from the line, even in places almost no one ever visits." },
+        { label: "Peace Arch Park, where families from both sides picnic", img: "img/clue_s3_2.webp", expect: "s", why: "A shared park shows a friendly, low-pressure border.", info: "The Peace Arch, built in 1921, stands right on the line between Blaine, Washington, and Surrey, British Columbia. The park around it is shared, so families from both sides can meet on the grass without going through customs, as long as each returns the way they came." },
+        { label: "Point Roberts teens crossing four times a day for school", img: "img/clue_s3_3.webp", expect: "p", why: "Small pressure: an exclave makes daily life harder, even on a calm border.", info: "Point Roberts has about 1,000 year-round residents and only a tiny elementary school. Older students ride a bus around 25 miles through Canada to school in Blaine, Washington, passing through border checks on every trip." },
+        { label: "Passport booths at the Blaine crossing", img: "img/clue_s3_4.webp", expect: "p", why: "Small pressure: a controlled border slows trade and travel.", info: "Blaine is one of the busiest crossings on the US-Canada border, with millions of cars a year. Officers check passports and cargo, and summer waits can stretch past an hour. Trucks often wait even longer." }
       ]
     },
     hq: { surface: 1, pressure: "Low", source: "How it works", note: "Stable ground. The only pressure is small and practical." },
@@ -393,10 +393,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s4.jpg", label: "Partition: refugee train, split village, border ceremony, two maps",
       clues: [
-        { label: "Overcrowded refugee trains", img: "img/clue_s4_1.webp", expect: "p", why: "Mass displacement is the strongest surface reading on the scale." },
-        { label: "A village where the line runs between the fields and the houses", img: "img/clue_s4_2.webp", expect: "p", why: "A rushed line cut people off from their own land." },
-        { label: "The Wagah border ceremony: a daily rivalry show", img: "img/clue_s4_3.webp", expect: "p", why: "The rivalry is turned into a ritual, but it is still a rivalry." },
-        { label: "Kashmir drawn differently on Indian and Pakistani maps", img: "img/clue_s4_4.webp", expect: "p", why: "A locational dispute that has never been settled." }
+        { label: "Overcrowded refugee trains", img: "img/clue_s4_1.webp", expect: "p", why: "Mass displacement is the strongest surface reading on the scale.", info: "In 1947, trains carried refugees both ways across Punjab, packed inside and riding on the roofs. Some trains were attacked on the way, and a few arrived with almost no one alive. For many families, this ride was the last time they saw home." },
+        { label: "A village where the line runs between the fields and the houses", img: "img/clue_s4_2.webp", expect: "p", why: "A rushed line cut people off from their own land.", info: "Radcliffe drew from maps, not by walking the land. In some places his line ran between a village and its own fields, or cut off the canals that watered them. Overnight, farmers needed to cross an international border to reach their crops." },
+        { label: "The Wagah border ceremony: a daily rivalry show", img: "img/clue_s4_3.webp", expect: "p", why: "The rivalry is turned into a ritual, but it is still a rivalry.", info: "Every evening at sunset, soldiers from India and Pakistan stomp, high-kick, and glare at each other while crowds cheer on each side. Then both flags come down at the same moment, and the gates slam shut. Thousands come to watch." },
+        { label: "Kashmir drawn differently on Indian and Pakistani maps", img: "img/clue_s4_4.webp", expect: "p", why: "A locational dispute that has never been settled.", info: "India's official maps show all of Kashmir as part of India. Pakistan's maps show it as part of Pakistan. On the ground, a cease-fire line called the Line of Control splits the region, and the two countries have fought several wars over it." }
       ]
     },
     hq: { surface: 5, pressure: "High", source: "Cultural mismatch", note: "A major quake: a culture-based line drawn through mixed communities." },
@@ -477,10 +477,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s5.jpg", label: "DMZ: fence, family notes, cranes, loudspeakers",
       clues: [
-        { label: "Double fences and guard posts", img: "img/clue_s5_1.webp", expect: "p", why: "The fences hold pressure in. Remove them and the stress is still there." },
-        { label: "Lists of families waiting for a reunion visit", img: "img/clue_s5_2.webp", expect: "p", why: "Separated families are pressure that builds every year." },
-        { label: "Cranes and rare wildlife thriving in the empty zone", img: "img/clue_s5_3.webp", expect: "x", why: "Either answer works: it looks peaceful, but it is empty because people are kept out." },
-        { label: "Loudspeakers aimed across the line", img: "img/clue_s5_4.webp", expect: "p", why: "Both sides still treat the line as a front line." }
+        { label: "Double fences and guard posts", img: "img/clue_s5_1.webp", expect: "p", why: "The fences hold pressure in. Remove them and the stress is still there.", info: "Two tall fences topped with wire mark the edges of the DMZ, with guard posts and cameras watching day and night. Between them lie land mines from the war, many never cleared. Soldiers on each side can see each other." },
+        { label: "Lists of families waiting for a reunion visit", img: "img/clue_s5_2.webp", expect: "p", why: "Separated families are pressure that builds every year.", info: "More than 130,000 South Koreans signed up to meet family members in the North. Reunions are rare and small, a few hundred people at a time, and most of the people on the list have died while waiting." },
+        { label: "Cranes and rare wildlife thriving in the empty zone", img: "img/clue_s5_3.webp", expect: "x", why: "Either answer works: it looks peaceful, but it is empty because people are kept out.", info: "Red-crowned cranes, among the rarest cranes on Earth, spend the winter near the DMZ. With people kept out for about 70 years, forests and wetlands have grown back. Scientists have counted thousands of plant and animal species inside." },
+        { label: "Loudspeakers aimed across the line", img: "img/clue_s5_4.webp", expect: "p", why: "Both sides still treat the line as a front line.", info: "Giant speaker towers along the line have blasted music, news, and messages at the other side. They have been switched off and back on as relations rise and fall, sometimes more than once in a few years." }
       ]
     },
     hq: { surface: 2, pressure: "Locked fault", source: "Outside power", note: "A low surface reading, but the stored pressure is high." },
@@ -563,10 +563,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s6.jpg", label: "Europe: empty customs booth, commuters, fence, checkpoint",
       clues: [
-        { label: "An empty, abandoned customs booth on a highway", img: "img/clue_s6_1.webp", expect: "s", why: "An open border: nobody needs the booth anymore." },
-        { label: "Commuters crossing every day for work", img: "img/clue_s6_2.webp", expect: "s", why: "Daily crossing ties both sides together." },
-        { label: "A razor-wire fence on the Hungary-Serbia border, 2015", img: "img/clue_s6_3.webp", expect: "p", why: "An open system closing at its edge under migration pressure." },
-        { label: "A temporary police checkpoint, 2020", img: "img/clue_s6_4.webp", expect: "p", why: "Open borders became controlled again, at least for a while." }
+        { label: "An empty, abandoned customs booth on a highway", img: "img/clue_s6_1.webp", expect: "s", why: "An open border: nobody needs the booth anymore.", info: "Old customs booths still stand on some highways between Schengen countries, empty and fading. Drivers roll past at highway speed without slowing down. Some booths have become cafes or museums. Others are just left to rust." },
+        { label: "Commuters crossing every day for work", img: "img/clue_s6_2.webp", expect: "s", why: "Daily crossing ties both sides together.", info: "Every morning, hundreds of thousands of Europeans cross a border on the way to work, school, or the store. A nurse might live in France and work in Luxembourg. For them, the border is a sign on the highway, not a stop." },
+        { label: "A razor-wire fence on the Hungary-Serbia border, 2015", img: "img/clue_s6_3.webp", expect: "p", why: "An open system closing at its edge under migration pressure.", info: "In 2015, Hungary built a razor-wire fence about 110 miles long on its border with Serbia, in just a few months. Hungary is inside Schengen and Serbia is not, so this was Europe's outer edge. Other countries argued over whether fences were the answer." },
+        { label: "A temporary police checkpoint, 2020", img: "img/clue_s6_4.webp", expect: "p", why: "Open borders became controlled again, at least for a while.", info: "When COVID spread in 2020, several Schengen countries brought back border checks, some almost overnight. Police stopped cars on roads that had been open for decades. Cross-border workers had to carry special papers to get to their jobs." }
       ]
     },
     hq: { surface: 3, pressure: "Building", source: "How it works", note: "Stable in 1985; moderate by 2015 to 2020 as rules changed." },
@@ -650,10 +650,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s7.jpg", label: "Caucasus: church and mosque, two maps, checkpoint, surveyors",
       clues: [
-        { label: "An Armenian church and a mosque in the same valley", img: "img/clue_s7_1.webp", expect: "p", why: "Two communities, one valley, and a line that fits neither." },
-        { label: "The same city marked two different ways on two maps", img: "img/clue_s7_2.webp", expect: "p", why: "When each side names and claims the same place, the dispute is locational." },
-        { label: "A checkpoint on the only road in", img: "img/clue_s7_3.webp", expect: "p", why: "Controlling one road can cut a whole region off." },
-        { label: "Surveyors marking the planned Nakhchivan transit route", img: "img/clue_s7_4.webp", expect: "s", why: "A corridor agreement could ease the pressure on the exclave." }
+        { label: "An Armenian church and a mosque in the same valley", img: "img/clue_s7_1.webp", expect: "p", why: "Two communities, one valley, and a line that fits neither.", info: "In parts of the Caucasus, Armenian Christians and Azerbaijani Muslims once lived in neighboring villages, sometimes in the same valley. Old churches and mosques still stand near each other, even where one community has since left." },
+        { label: "The same city marked two different ways on two maps", img: "img/clue_s7_2.webp", expect: "p", why: "When each side names and claims the same place, the dispute is locational.", info: "The main city of Nagorno-Karabakh is called Stepanakert by Armenians and Khankendi by Azerbaijanis. Each country's maps use its own name. Picking a name on a map is a way of saying who a place belongs to." },
+        { label: "A checkpoint on the only road in", img: "img/clue_s7_3.webp", expect: "p", why: "Controlling one road can cut a whole region off.", info: "The Lachin corridor was the only road linking Nagorno-Karabakh to Armenia. Starting in late 2022, a blockade and then a checkpoint on this road cut off food, medicine, and fuel for months before Azerbaijan's 2023 offensive." },
+        { label: "Surveyors marking the planned Nakhchivan transit route", img: "img/clue_s7_4.webp", expect: "s", why: "A corridor agreement could ease the pressure on the exclave.", info: "The 2025 deal plans a route across southern Armenia to connect Azerbaijan with Nakhchivan, with the United States helping to build it. Supporters say it could open up trade for the whole region. Critics worry about who will control the road." }
       ]
     },
     hq: { surface: 5, pressure: "High", source: "Cultural mismatch", note: "Major quakes from 1988 to 2023. Pressure is easing now, but the deal is not yet signed." },
@@ -733,10 +733,10 @@ const STOPS = [
     scene: {
       img: "img/scene_s8.jpg", label: "Iraq-Kuwait: slant well, oil prices, UN pillars, oil fires",
       clues: [
-        { label: "A cross-section showing a slanted well under the line", img: "img/clue_s8_1.webp", expect: "p", why: "The dispute is about resources below the surface." },
-        { label: "Falling oil prices in 1990 hurting Iraq's war-debt payments", img: "img/clue_s8_2.webp", expect: "p", why: "Money trouble raised the stakes of every barrel." },
-        { label: "New UN border pillars in the desert, 1993", img: "img/clue_s8_3.webp", expect: "s", why: "Demarcation by a neutral commission makes the line clear." },
-        { label: "A black sky over burning oil wells", img: "img/clue_s8_4.webp", expect: "p", why: "The stored pressure released in war." }
+        { label: "A cross-section showing a slanted well under the line", img: "img/clue_s8_1.webp", expect: "p", why: "The dispute is about resources below the surface.", info: "A regular oil well goes straight down. A slant well is drilled at an angle, so it can reach oil far off to the side. Iraq claimed Kuwait used wells like this to pump oil from Iraq's side of the Rumaila field, and demanded billions of dollars." },
+        { label: "Falling oil prices in 1990 hurting Iraq's war-debt payments", img: "img/clue_s8_2.webp", expect: "p", why: "Money trouble raised the stakes of every barrel.", info: "In 1990, Kuwait pumped more oil than its agreed limit, and prices fell. Iraq needed high prices to pay off its debts from the war with Iran. Saddam Hussein called the overproduction a kind of economic war." },
+        { label: "New UN border pillars in the desert, 1993", img: "img/clue_s8_3.webp", expect: "s", why: "Demarcation by a neutral commission makes the line clear.", info: "After the war, a UN commission surveyed the border and set pillars along it in 1993. Iraq formally accepted the line in 1994. A neutral team, not either country, made the final call." },
+        { label: "A black sky over burning oil wells", img: "img/clue_s8_4.webp", expect: "p", why: "The stored pressure released in war.", info: "As Iraqi troops retreated in 1991, they set more than 600 Kuwaiti oil wells on fire. Firefighting crews from around the world took about eight months to put them all out. The smoke spread across the region." }
       ]
     },
     hq: { surface: 5, pressure: "High", source: "Resources", note: "A major quake: an allocational dispute that became an invasion." },

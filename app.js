@@ -37,7 +37,7 @@
   if (!S.tutSeen) UI.tut = 0;
   function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.stops ? s : null; } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage off */ } }
-  function go(view) { S.view = view; UI.term = null; UI.hex = null; UI.flip = false; UI.showHQ = false; UI.fault = false; UI.layer = 0; UI.clue = 0; save(); render(); window.scrollTo(0, 0); }
+  function go(view) { S.view = view; UI.term = null; UI.hex = null; UI.flip = false; UI.showHQ = false; UI.fault = false; UI.layer = 0; UI.clue = null; save(); render(); window.scrollTo(0, 0); }
 
   /* ---------------------------------------------------------------- images */
   window.imgFail = function (el) {
@@ -325,19 +325,33 @@
     </main>`;
   }
   function sceneStep(stop) {
-    const d = st(stop.id), sc = stop.scene;
-    const hots = sc.clues.map((c, i) => `<button type="button" class="hot ${UI.clue === i ? "cur" : d.tags[i] ? "done" : ""}" style="left:${HOTSPOTS[i][0]}%;top:${HOTSPOTS[i][1]}%" aria-label="Sensor ${i + 1}: ${esc(c.label)}" data-act="clue" data-i="${i}">${i + 1}</button>`).join("");
+    const d = st(stop.id), sc = stop.scene, cur = UI.clue;
+    const hots = sc.clues.map((c, i) => `<button type="button" class="hot ${cur === i ? "cur" : d.tags[i] ? "done" : ""}" style="left:${HOTSPOTS[i][0]}%;top:${HOTSPOTS[i][1]}%" aria-label="Sensor ${i + 1}: ${esc(c.label)}" aria-expanded="${cur === i}" data-act="clue" data-i="${i}">${d.tags[i] && cur !== i ? "✓" : i + 1}</button>`).join("");
+    const fbFor = (c, t) => { const agree = c.expect === "x" || c.expect === t; return `<span class="why"><b>${agree ? "Field HQ agrees." : "Field HQ read it differently."}</b> ${esc(c.why)}</span>`; };
+    let pop = "";
+    if (cur != null && sc.clues[cur]) {
+      const c = sc.clues[cur], t = d.tags[cur], [x, y] = HOTSPOTS[cur];
+      const hpos = x < 50 ? `left:calc(${x}% + 34px)` : `right:calc(${100 - x}% + 34px)`;
+      const vpos = y < 50 ? `top:max(8px, calc(${y}% - 60px))` : `bottom:max(8px, calc(${100 - y}% - 60px))`;
+      pop = `<div class="cluepop" role="dialog" aria-labelledby="cluetitle" style="${hpos};${vpos}">
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><span class="kicker">Sensor ${cur + 1} of 4</span><button type="button" class="x" data-act="clueclose" aria-label="Close">×</button></div>
+        <div class="cluehead"><div class="big">${pic(c.img, "Clue " + (cur + 1))}</div><h3 id="cluetitle">${esc(c.label)}</h3></div>
+        <p>${esc(c.info || "")}</p>
+        <span class="small"><b>Your call:</b> does this hold the border steady, or add pressure?</span>
+        <div class="row" style="flex-wrap:nowrap"><button type="button" class="tagbtn ${t === "s" ? "on" : ""}" aria-pressed="${t === "s"}" data-act="tag" data-i="${cur}" data-v="s">Stabilizing</button><button type="button" class="tagbtn p ${t === "p" ? "on" : ""}" aria-pressed="${t === "p"}" data-act="tag" data-i="${cur}" data-v="p">Adds pressure</button></div>
+        ${t ? fbFor(c, t) + (Object.keys(d.tags).length < 4 ? `<button type="button" class="btn sm" data-act="clue" data-i="${sc.clues.findIndex((_, k) => !d.tags[k])}">Next sensor</button>` : "") : ""}
+      </div>`;
+    }
     const log = sc.clues.map((c, i) => {
       const t = d.tags[i];
-      let fb = "";
-      if (t) { const agree = c.expect === "x" || c.expect === t; fb = `<span class="why"><b>${agree ? "Field HQ agrees." : "Field HQ read it differently."}</b> ${esc(c.why)}</span>`; }
-      return `<div class="sensor ${UI.clue === i ? "cur" : ""}"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="thumb">${pic(c.img, "Clue " + (i + 1))}</div><strong style="font-size:15px">${i + 1} · ${esc(c.label)}</strong></div>
-        <div class="row" style="flex-wrap:nowrap"><button type="button" class="tagbtn ${t === "s" ? "on" : ""}" aria-pressed="${t === "s"}" data-act="tag" data-i="${i}" data-v="s">Stabilizing</button><button type="button" class="tagbtn p ${t === "p" ? "on" : ""}" aria-pressed="${t === "p"}" data-act="tag" data-i="${i}" data-v="p">Adds pressure</button></div>${fb}</div>`;
+      return `<button type="button" class="sensor ${cur === i ? "cur" : ""}" data-act="clue" data-i="${i}"><div class="thumb">${pic(c.img, "Clue " + (i + 1))}</div>
+        <span class="stack" style="gap:4px;text-align:left"><strong style="font-size:15px">${i + 1} · ${esc(c.label)}</strong>
+        ${t ? `<span class="tagged ${t}">${t === "s" ? "Stabilizing" : "Adds pressure"}</span>` : '<span class="small">Not tagged yet. Tap to inspect.</span>'}</span></button>`;
     }).join("");
     const done = Object.keys(d.tags).length;
     return `<main class="main plain">
-      <section class="grow stack" style="min-width:0"><h1>Place your sensors</h1><p class="small" style="font-size:16px">Tap each sensor on the scene. Does it hold the border steady, or add pressure?</p>
-        <div class="scene">${pic(sc.img, "Border scene: " + sc.label)}${hots}</div></section>
+      <section class="grow stack" style="min-width:0"><h1>Place your sensors</h1><p class="small" style="font-size:16px">Tap a numbered sensor to inspect it. Read about it, then decide: does it hold the border steady, or add pressure?</p>
+        <div class="scene">${pic(sc.img, "Border scene: " + sc.label)}${hots}${pop}</div></section>
       <aside class="side stack" style="min-width:0"><span class="kicker">Sensor log · ${done} of 4 tagged</span>${log}</aside>
     </main>`;
   }
@@ -733,7 +747,7 @@
       case "hub": go({ s: "hub" }); return;
       case "help": if (e.target.closest("[data-stop]") && !e.target.closest('button[data-act="help"]')) return; UI.help = !UI.help; break;
       case "open": { const s = STOP_BY_ID[id]; const firstOpen = s.steps.find((x) => !stepOk(s, x)) || s.steps[0]; go({ s: "stop", id, step: isDone(id) ? s.steps[0] : firstOpen }); return; }
-      case "step": S.view.step = t.getAttribute("data-step"); UI.term = null; UI.hex = null; UI.flip = false; UI.fault = false; UI.layer = 0; UI.clue = 0; UI.showHQ = st(S.view.id).done && S.view.step === "read"; if (S.view.step === "map") markLayer(); save(); render(); window.scrollTo(0, 0); return;
+      case "step": S.view.step = t.getAttribute("data-step"); UI.term = null; UI.hex = null; UI.flip = false; UI.fault = false; UI.layer = 0; UI.clue = null; UI.showHQ = st(S.view.id).done && S.view.step === "read"; if (S.view.step === "map") markLayer(); save(); render(); window.scrollTo(0, 0); return;
       case "tut": UI.tut = 0; UI.help = false; break;
       case "tutgo": UI.tut = i; break;
       case "tutdone": UI.tut = null; S.tutSeen = true; break;
@@ -744,7 +758,8 @@
       case "flip": UI.flip = !UI.flip; break;
       case "mapans": d.mapAns = i; break;
       case "clue": UI.clue = i; break;
-      case "tag": d.tags[i] = t.getAttribute("data-v"); UI.clue = Math.min(3, i + 1); break;
+      case "clueclose": UI.clue = null; break;
+      case "tag": d.tags[i] = t.getAttribute("data-v"); break;
       case "rd": d.read[t.getAttribute("data-v")] = +t.getAttribute("data-n"); break;
       case "press": d.pressure = t.getAttribute("data-v"); break;
       case "src": d.source = t.getAttribute("data-v"); break;
