@@ -68,7 +68,7 @@ const STOPS = [
   {
     id: "s1", bigIdea: "A line drawn before people arrive can still start a fight if its words can be read two ways.", num: 1, roman: "1", matchup: "A", short: "The Andes",
     title: "The Andes", place: "Chile and Argentina, 1881 to 1902",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s1_a.jpg", b: "img/bg_s1_b.jpg", c: "img/bg_s1_c.jpg" },
     bgLabel: { a: "High Andes pass, survey camp, stone marker", b: "Aerial view of the southern Andes", c: "The pass at dusk, seismograph tent" },
     heading: "One sentence, two borders",
@@ -153,7 +153,7 @@ const STOPS = [
   {
     id: "s2", bigIdea: "Lines drawn by outsiders who never saw the land can cause trouble for a very long time.", num: 2, roman: "2", matchup: "A", short: "Berlin, 1884",
     title: "Berlin, 1884", place: "Then Africa today: Kenya, Tanzania, and Lesotho",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s2_a.jpg", b: "img/bg_s2_b.jpg", c: "img/bg_s2_c.jpg" },
     bgLabel: { a: "Savanna near Kilimanjaro, straight line of survey posts", b: "Overhead: 1884 conference table with a map of Africa", c: "Lesotho highlands at dusk" },
     heading: "Lines drawn by people who never saw the land",
@@ -244,7 +244,7 @@ const STOPS = [
   {
     id: "s3", bigIdea: "A straight line can stay stable when it cuts through land where almost no one lives.", num: 3, roman: "3", matchup: "B", short: "The 49th parallel",
     title: "The 49th parallel", place: "United States and Canada, 1818 to today",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s3_a.jpg", b: "img/bg_s3_b.jpg", c: "img/bg_s3_c.jpg" },
     bgLabel: { a: "Forest with a straight clear-cut strip and a monument", b: "Aerial: one straight line across forest and coast", c: "Point Roberts at dusk" },
     heading: "A straight line that cut through almost no one",
@@ -329,7 +329,7 @@ const STOPS = [
   {
     id: "s4", bigIdea: "A line meant to separate cultures fails when the groups live mixed together.", num: 4, roman: "4", matchup: "B", short: "Partition",
     title: "Partition", place: "India and Pakistan, 1947",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s4_a.jpg", b: "img/bg_s4_b.jpg", c: "img/bg_s4_c.jpg" },
     bgLabel: { a: "Punjab plains: fields, canals, a village of neighbors", b: "Aerial: Punjab with a wandering pencil line", c: "Railway station at dusk, 1947" },
     heading: "A line drawn to follow culture",
@@ -413,7 +413,7 @@ const STOPS = [
   {
     id: "s5", bigIdea: "A border can be quiet because soldiers hold it shut, not because the stress is gone.", num: 5, roman: "5", matchup: "C", short: "The Korean DMZ",
     title: "The Korean DMZ", place: "1953 to today",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s5_a.jpg", b: "img/bg_s5_b.jpg", c: "img/bg_s5_c.jpg" },
     bgLabel: { a: "Misty valley, fence line, cranes", b: "Aerial: a band of wild forest coast to coast", c: "Observation deck at dusk" },
     heading: "Quiet only because it is held shut",
@@ -498,7 +498,7 @@ const STOPS = [
   {
     id: "s6", bigIdea: "An open border comes under pressure when many people suddenly need to cross it.", num: 6, roman: "6", matchup: "C", short: "Schengen",
     title: "Schengen", place: "Europe, 1985 to 2020",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s6_a.jpg", b: "img/bg_s6_b.jpg", c: "img/bg_s6_c.jpg" },
     bgLabel: { a: "Highway through an abandoned customs station", b: "Aerial: Europe with faint old borders", c: "Schengen village on the Moselle at dusk" },
     heading: "The lines didn't move. How they worked did.",
@@ -585,7 +585,7 @@ const STOPS = [
   {
     id: "s7", bigIdea: "When borders don't match where people live, groups fight to redraw them.", num: 7, roman: "7", matchup: "D", short: "The Caucasus",
     title: "The Caucasus", place: "Armenia, Azerbaijan, and Nagorno-Karabakh, 1988 to today",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s7_a.jpg", b: "img/bg_s7_b.jpg", c: "img/bg_s7_c.jpg" },
     bgLabel: { a: "Valley with a church and a mosque", b: "Aerial: the South Caucasus between two seas", c: "Mountain road checkpoint at dusk" },
     heading: "Lines that fit no one",
@@ -673,7 +673,7 @@ const STOPS = [
   {
     id: "s8", bigIdea: "Borders run underground too, so oil or water below a line can start a war.", num: 8, roman: "8", matchup: "D", short: "Iraq and Kuwait",
     title: "Iraq and Kuwait", place: "1990",
-    steps: ["brief", "map", "scene", "read"],
+    steps: ["brief", "map", "read"],
     bg: { a: "img/bg_s8_a.jpg", b: "img/bg_s8_b.jpg", c: "img/bg_s8_c.jpg" },
     bgLabel: { a: "Desert oil field with border pillars", b: "Cutaway: oil under both sides of the line", c: "Desert at dusk, distant oil fires" },
     heading: "The fight was underground",
