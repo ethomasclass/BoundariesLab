@@ -559,3 +559,21 @@ button.sensor{width:100%;display:flex;flex-direction:row;gap:10px;align-items:fl
 .app.fit .main.plain>aside.sceneside{gap:4px}
 .side-form .surfbtn{min-height:40px;padding:2px}
 .chip.pnum{min-width:40px;justify-content:center}
+/* Lab guide pointers (students write on paper, not in the app) */
+.guidenote{display:flex;gap:8px;align-items:flex-start;background:#FFF6D9;border:1.5px dashed #C9A227;border-radius:10px;padding:8px 11px;font-size:14px;line-height:1.4;color:var(--ink)}
+.guidenote b{font-weight:700}
+.hq .guidenote{font-size:13px;padding:6px 9px}
+.btn.danger{background:#9E3812;border-color:#9E3812;color:#fff}
+.resetcard{max-width:480px;margin-top:10vh}
+.resetcard p{font-size:16px;line-height:1.45}
+ol.frame{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+/* Map key: bigger swatches, lines drawn as lines */
+.mapside .legend{font-size:14px;gap:3px 10px}
+.legend i{width:16px;height:16px}
+.legend i.ln{width:22px;height:5px;border-radius:3px;border:none;vertical-align:middle}
+.stopmap{background:#F4F1EA}
+.riverline{display:inline-block;width:22px;height:6px;border-radius:3px;background:#2563A8}
+.iconkey i.sw{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.2)}
+.iconkey i.dotsw{border-radius:50%;width:12px;height:12px;background:#fff;border:2px solid #1E2A2F}
+.iconkey i.dash{display:inline-block;width:24px;height:0;border-top:3px dashed #5A4A2E}
+.layerkey{font-weight:600}

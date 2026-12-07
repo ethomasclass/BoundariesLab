@@ -117,6 +117,7 @@ const STOPS = [
         { key: "pop", name: "Population (1881)", values: { S: "Ocean", C: "Towns and farms", P: "Empty", d: "Almost empty", e: "Almost empty", A: "Scattered ranches" } }
       ],
       faults: [["d", "e"]],
+      waterLabels: [{ text: "Pacific Ocean", c: 1, r: 9, rot: true }, { text: "Atlantic Ocean", c: 15, r: 6 }],
       faultNote: "The 1902 line runs through valleys where the peaks and the watershed disagree.",
       question: {
         q: "Where the highest peaks and the watershed split apart, what happens to the border?",
@@ -789,7 +790,7 @@ const CONTINENT = {
   relNames: { A: "Religion A", B: "Religion B" }
 };
 
-const STATE_COLORS = ["#2F7FC1", "#E07B39", "#3BA275", "#9A5BC2", "#C9A227"];
+const STATE_COLORS = ["#C8455A", "#E07B39", "#3BA275", "#9A5BC2", "#C9A227"];
 
 const BORDER_TYPES = [
   "Antecedent", "Subsequent", "Superimposed", "Physical consequent", "Cultural consequent", "Geometric"

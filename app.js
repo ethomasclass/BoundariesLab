@@ -9,7 +9,8 @@
   const STEP_NAMES = { brief: "Field briefing", map: "Layer map", scene: "Border scene", read: "Take readings" };
   const STOP_BY_ID = Object.fromEntries(STOPS.map((s) => [s.id, s]));
   const HOTSPOTS = [[16, 62], [40, 82], [72, 22], [84, 74]];
-  const CAT_COLORS = ["#7FA7C9", "#E3B28A", "#9CC9A6", "#C4A6D6", "#E8D27C", "#D99A9A", "#9AD0CF", "#BFAE9A"];
+  /* No blues here: blue always means water on the maps. */
+  const CAT_COLORS = ["#E8A469", "#7DB58C", "#B597D6", "#E3C95A", "#D98585", "#9DB06A", "#C9A07A", "#7FBDB4"];
   const SEA_WORDS = /^(Ocean|Sea|Lake)$/;
   const RANK_DEFAULT = [
     "Superimposed, drawn far away (Berlin 1884)",
@@ -75,7 +76,7 @@
     if (step === "read") { if (stop.scene) { const k = Object.keys(d.tags).length; T.push([`Tag all 4 sensors (${k} of 4)`, k === 4]); }
       T.push(["Rate the surface", !!d.surface], ["Pick the stored pressure", !!d.pressure]);
       if (stop.scene) T.push([`Pick 2 sensors as evidence (${d.ev.length} of 2)`, d.ev.length === 2]);
-      T.push(["Explain in a full sentence", d.because.trim().length >= 15, "because"]); }
+    }
     return T;
   }
   function taskbar(stop, step) {
@@ -85,7 +86,7 @@
   function readOk(stop) {
     const d = st(stop.id);
     const ev = stop.scene ? d.ev.length === 2 && stop.scene.clues.every((c, i) => d.tags[i]) : true;
-    return !!d.surface && d.pressure && ev && d.because.trim().length >= 15;
+    return !!d.surface && d.pressure && ev;
   }
   const isDone = (id) => st(id).done;
   const allStopsDone = () => UNLOCK || STOPS.every((s) => isDone(s.id));
@@ -115,6 +116,26 @@
   const line = (e, cls, extra) => `<line x1="${e[0][0].toFixed(1)}" y1="${e[0][1].toFixed(1)}" x2="${e[1][0].toFixed(1)}" y2="${e[1][1].toFixed(1)}" ${cls ? 'class="' + cls + '"' : ""} ${extra || ""}/>`;
 
   /* ---------------------------------------------------------------- stop map */
+  const WATER = "#A9CDEB", OTHER_LAND = "#E4E0D7";
+  /* Places a label inside a group of hexes: near the middle, away from its edges. Tall, thin shapes get a sideways label. */
+  function placeLabel(g, hexes, inGroup) {
+    let sx = 0, sy = 0; hexes.forEach(([c, r]) => { const [x, y] = g.center(c, r); sx += x; sy += y; });
+    const mx = sx / hexes.length, my = sy / hexes.length;
+    let best = null, bestScore = Infinity;
+    hexes.forEach(([c, r]) => { const [x, y] = g.center(c, r);
+      const edge = neighbors(c, r).filter(([a, b]) => !inGroup(a, b)).length;
+      const score = Math.hypot(x - mx, y - my) + edge * g.size * 0.9;
+      if (score < bestScore) { bestScore = score; best = [x, y]; } });
+    const xs = hexes.map(([c, r]) => g.center(c, r)[0]), ys = hexes.map(([c, r]) => g.center(c, r)[1]);
+    const wide = Math.max(...xs) - Math.min(...xs) + g.size * 1.7, tall = Math.max(...ys) - Math.min(...ys) + g.size * 2;
+    return { x: best[0], y: best[1], wide, tall };
+  }
+  function mapText(g, x, y, text, o) {
+    const fs = o.size, est = text.length * fs * 0.58;
+    const rot = o.rot ? ` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"` : "";
+    if (!o.rot) x = Math.max(est / 2 + 6, Math.min(g.W - est / 2 - 6, x));
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}"${rot} text-anchor="middle" dominant-baseline="middle" font-family="Space Grotesk, sans-serif" font-weight="${o.water ? 600 : 700}" ${o.water ? 'font-style="italic"' : ""} font-size="${fs}" letter-spacing="${o.water ? 0.5 : 1}" fill="${o.water ? "#1F4E7A" : "#1E2A2F"}" stroke="${o.water ? WATER : "#fff"}" stroke-width="${o.water ? 3 : 5}" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(text)}</text>`;
+  }
   function stopMapSVG(stop) {
     const m = stop.map, rows = m.grid.length, cols = m.grid[0].length;
     const g = hexGeom(cols, rows, 30);
@@ -124,36 +145,69 @@
       if (layer.grid) return layer.values[layer.grid[r][c]];
       return layer.values[m.grid[r][c]];
     };
+    const regAt = (c, r) => m.regions[m.grid[r][c]];
+    const inMap = (c, r) => r >= 0 && r < rows && c >= 0 && c < cols;
+    const isWater = (c, r) => SEA_WORDS.test(valueAt(c, r));
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const v = valueAt(c, r); if (!SEA_WORDS.test(v) && !cats.includes(v)) cats.push(v); }
-    const colorOf = (v) => (SEA_WORDS.test(v) ? "#CFE0EE" : v === "Other countries" ? "#E4E0D7" : CAT_COLORS[cats.filter((x) => x !== "Other countries").indexOf(v) % CAT_COLORS.length]);
-    let hexes = "", borders = "", faults = "";
+    const dataCats = cats.filter((x) => x !== "Other countries");
+    const colorOf = (v) => (SEA_WORDS.test(v) ? WATER : v === "Other countries" ? OTHER_LAND : CAT_COLORS[dataCats.indexOf(v) % CAT_COLORS.length]);
+    let hexes = "", casing = "", borders = "", faults = "", labels = "";
     const faultSet = new Set(m.faults.map(([a, b]) => [a, b].sort().join("|")));
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const code = m.grid[r][c];
-      const [x, y] = g.center(c, r);
-      hexes += `<polygon class="hex" points="${pts(g.corners(x, y))}" fill="${colorOf(valueAt(c, r))}" data-h="${c},${r}"/>`;
+      const [x, y] = g.center(c, r), fill = colorOf(valueAt(c, r));
+      hexes += `<polygon class="hex ${isWater(c, r) ? "water" : ""}" points="${pts(g.corners(x, y))}" fill="${fill}" ${isWater(c, r) ? `style="stroke:${fill}"` : ""} data-h="${c},${r}"/>`;
       neighbors(c, r).forEach(([nc, nr]) => {
-        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) return;
+        if (!inMap(nc, nr)) return;
         if (nr < r || (nr === r && nc < c)) return;
         const code2 = m.grid[nr][nc];
         const A = m.regions[code], B = m.regions[code2];
         const e = sharedEdge(g, [c, r], [nc, nr]);
-        if (A.country !== B.country && A.country !== "sea" && B.country !== "sea") borders += line(e, "", 'stroke="#1E2A2F" stroke-width="5" stroke-linecap="round"');
-        if (UI.fault && faultSet.has([code, code2].sort().join("|"))) faults += line(e, "", 'stroke="#B4461A" stroke-width="9" stroke-linecap="round" stroke-opacity=".85"');
+        if (A.country !== B.country && A.country !== "sea" && B.country !== "sea") {
+          casing += line(e, "", 'stroke="#fff" stroke-width="10" stroke-linecap="round"');
+          borders += line(e, "", 'stroke="#1E2A2F" stroke-width="5" stroke-linecap="round"');
+        }
+        if (UI.fault && faultSet.has([code, code2].sort().join("|"))) faults += line(e, "", 'stroke="#B4461A" stroke-width="9" stroke-linecap="round" stroke-opacity=".9"');
       });
     }
-    const legend = cats.map((v) => `<span><i style="background:${colorOf(v)}"></i>${esc(v)}</span>`).join("");
+    /* Labels: one per country, one per named body of water. */
+    const groups = {};
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const reg = regAt(c, r), lake = /^Lake /.test(reg.name);
+      let key = null, text = null, water = false;
+      if ((reg.country === "sea" || lake) && m.waterLabels) continue;
+      if (reg.country === "sea" || lake) { const nm = reg.name.replace(/\s*\(.*\)$/, ""); if (nm !== "Sea") { key = "w:" + nm; text = nm; water = true; } }
+      else if (reg.country === "other") { if (!/,| and |^Other/.test(reg.name)) { key = "c:" + reg.name; text = reg.name; } }
+      else { key = "c:" + reg.country; text = reg.country === "Disputed" ? reg.name.replace(/\s*\(.*\)$/, "") : reg.country; }
+      if (!key) continue;
+      (groups[key] = groups[key] || { text, water, hexes: [] }).hexes.push([c, r]);
+    }
+    Object.keys(groups).forEach((key) => {
+      const gr = groups[key], set = new Set(gr.hexes.map(([c, r]) => c + "," + r));
+      if (gr.hexes.length < 2) return;
+      const p = placeLabel(g, gr.hexes, (a, b) => set.has(a + "," + b));
+      const big = gr.hexes.length >= 25;
+      let size = gr.water ? (big ? 22 : 18) : big ? 29 : gr.hexes.length >= 8 ? 24 : 18;
+      const rot = !gr.water && p.tall > p.wide * 2.2 && gr.text.length * size * 0.58 > p.wide;
+      if (!rot) while (size > 15 && gr.text.length * size * 0.58 > Math.max(p.wide, g.size * 5)) size--;
+      labels += mapText(g, p.x, p.y, gr.water ? gr.text : gr.text.toUpperCase(), { size, water: gr.water, rot });
+    });
+    (m.waterLabels || []).forEach((w) => { const [x, y] = g.center(w.c, w.r); labels += mapText(g, x, y, w.text, { size: 21, water: true, rot: w.rot }); });
+    const compass = `<g transform="translate(${(g.W - 30).toFixed(0)},34)" pointer-events="none"><circle r="17" fill="#fff" stroke="#1E2A2F" stroke-width="2"/><path d="M0,-12 L6,4 L0,1 L-6,4 Z" fill="#1E2A2F"/><text y="11" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="10" fill="#1E2A2F">N</text></g>`;
+    const hasWater = (() => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (isWater(c, r)) return true; return false; })();
+    const legend = dataCats.map((v) => `<span><i style="background:${colorOf(v)}"></i>${esc(v)}</span>`).join("")
+      + (cats.includes("Other countries") ? `<span><i style="background:${OTHER_LAND}"></i>Other countries</span>` : "")
+      + (hasWater ? `<span><i style="background:${WATER}"></i>Water</span>` : "");
     let info = "";
     if (UI.hex) {
-      const [c, r] = UI.hex, reg = m.regions[m.grid[r][c]];
+      const [c, r] = UI.hex, reg = regAt(c, r);
       info = `<div class="hexinfo"><b>${esc(reg.name)}</b><br>${esc(layer.name)}: ${esc(valueAt(c, r))}</div>`;
     }
     return {
-      svg: `<div class="mapbox"><svg viewBox="0 0 ${g.W.toFixed(0)} ${g.H.toFixed(0)}" role="img" aria-label="Hex map of ${esc(stop.title)}, showing the ${esc(layer.name)} layer. Tap a hex for details.">${hexes}${borders}${faults}</svg>${info}</div>`,
+      svg: `<div class="mapbox stopmap"><svg viewBox="0 0 ${g.W.toFixed(0)} ${g.H.toFixed(0)}" role="img" aria-label="Hex map of ${esc(stop.title)}, showing the ${esc(layer.name)} layer. Tap a hex for details.">${hexes}${casing}${borders}${faults}${labels}${compass}</svg>${info}</div>`,
       legend
     };
   }
-
 
   /* ---------------------------------------------------------------- GUIDE (coach bubble) */
   const warmDone = () => isDone("s0");
@@ -197,7 +251,6 @@
       if (!d.surface) return { sel: ".readgrid fieldset:first-child", text: "How calm is life near this border? 1 means calm. 5 means war." };
       if (!d.pressure) return { sel: ".readgrid fieldset:nth-child(2)", text: "Is stress building under the surface, even if it looks calm?" };
       if (stop.scene && d.ev.length < 2) return { sel: ".evgrid", text: "Pick 2 sensors from the scene as your evidence." };
-      if (d.because.trim().length < 15) return { sel: "#because", text: "Explain your readings in one full sentence." };
       return { sel: ".foot .btn.primary", text: "Tap to log your reading and see what Field HQ found." };
     }
     return null;
@@ -226,7 +279,13 @@
 
   /* ---------------------------------------------------------------- shared chrome */
   function top(sub, right) {
-    return `<header class="top"><div class="brand"><img src="img/icon_seismo.webp" alt="" width="30" height="30" style="align-self:center;filter:brightness(1.6)"><b>FAULT LINES</b><span>${esc(sub)}</span></div><div class="row" style="gap:18px">${warmDone() ? `<button type="button" class="helpbtn ${S.guide ? "on" : ""}" data-act="guide" aria-pressed="${!!S.guide}">🧭 Guide: ${S.guide ? "On" : "Off"}</button>` : ""}<button type="button" class="helpbtn" data-act="tut">▶ Tutorial</button><button type="button" class="helpbtn" data-act="help" aria-expanded="${UI.help}">? Readings key</button>${right || ""}</div></header>${UI.help ? helpPanel() : ""}${UI.tut != null ? tutPanel() : ""}`;
+    return `<header class="top"><div class="brand"><img src="img/icon_seismo.webp" alt="" width="30" height="30" style="align-self:center;filter:brightness(1.6)"><b>FAULT LINES</b><span>${esc(sub)}</span></div><div class="row" style="gap:18px">${warmDone() ? `<button type="button" class="helpbtn ${S.guide ? "on" : ""}" data-act="guide" aria-pressed="${!!S.guide}">🧭 Guide: ${S.guide ? "On" : "Off"}</button>` : ""}<button type="button" class="helpbtn" data-act="tut">▶ Tutorial</button><button type="button" class="helpbtn" data-act="help" aria-expanded="${UI.help}">? Readings key</button><button type="button" class="helpbtn" data-act="resetask" title="Erase all saved work on this computer">↺ Reset</button>${right || ""}</div></header>${UI.help ? helpPanel() : ""}${UI.confirmReset ? resetPanel() : ""}${UI.tut != null ? tutPanel() : ""}`;
+  }
+  function resetPanel() {
+    return `<div class="overlay"><div class="helpcard resetcard" role="alertdialog" aria-modal="true" aria-labelledby="resettitle" aria-describedby="resetbody">
+      <h2 id="resettitle">Erase all work and start over?</h2>
+      <p id="resetbody">This clears every stop, reading, map, and prediction saved on this computer. Your paper lab guide is not affected. This can't be undone.</p>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="resetno">Cancel</button><button type="button" class="btn danger" data-act="reset">Yes, erase everything</button></div></div></div>`;
   }
   const TUT = [
     { img: "img/hub_hero.jpg", h: "Your mission", p: ["A brand-new continent needs borders. Your team is in charge of drawing them.", "Your goal: draw borders that can hold up for years without war."] },
@@ -237,7 +296,7 @@
   ];
   function tutPanel() {
     const i = UI.tut, t = TUT[i], last = i === TUT.length - 1;
-    const steps = `<ol class="tutsteps"><li><b>Briefing</b><span>Read the story, tap the blue words, pass the Boundary ID</span></li><li><b>Layer map</b><span>Find where the line cuts across land or people</span></li><li><b>Scene and readings</b><span>Tag 4 sensors, then rate the border and explain why</span></li></ol>`;
+    const steps = `<ol class="tutsteps"><li><b>Briefing</b><span>Read the story, tap the blue words, pass the Boundary ID</span></li><li><b>Layer map</b><span>Find where the line cuts across land or people</span></li><li><b>Scene and readings</b><span>Tag 4 sensors, then rate the border. Explain why in your lab guide</span></li></ol>`;
     const art = t.steps ? steps : t.trace ? `<div class="paper">${trace(3.5)}</div>` : `<div class="tutart">${pic(t.img, t.h)}</div>`;
     return `<div class="overlay"><div class="helpcard tutcard" role="dialog" aria-modal="true" aria-labelledby="tuttitle" data-stop>
       <div class="row" style="justify-content:space-between"><span class="kicker">How this lab works · ${i + 1} of ${TUT.length}</span><button type="button" class="linkish" data-act="tutdone">Skip</button></div>
@@ -273,7 +332,7 @@
     const col = (m) => {
       const ss = matchupStops(m);
       const canCompare = MATCHUPS[m].compare && ss.every((s) => isDone(s.id));
-      const cmpDone = (S.compare[m] || "").trim().length > 15;
+      const cmpDone = !!S.compare[m];
       return `<div class="stack" style="gap:10px"><span class="kicker">${esc(MATCHUPS[m].title)}</span>${ss.map(card).join("")}
         ${MATCHUPS[m].compare ? `<button type="button" class="btn ${canCompare && !cmpDone ? "primary" : ""}" data-act="compare" data-m="${m}" ${canCompare || UNLOCK ? "" : "disabled"}>${cmpDone ? "Compare ✓" : "Compare " + m}</button>` : ""}</div>`;
     };
@@ -347,7 +406,7 @@
   function stepName(stop, s) { return s === "read" && stop.scene ? "Scene and readings" : STEP_NAMES[s]; }
   function afterLogLabel(stop) {
     const ms = matchupStops(stop.matchup);
-    if (MATCHUPS[stop.matchup].compare && ms.every((s) => isDone(s.id)) && !(S.compare[stop.matchup] || "").trim()) return "Compare the matchup";
+    if (MATCHUPS[stop.matchup].compare && ms.every((s) => isDone(s.id)) && !S.compare[stop.matchup]) return "Compare the matchup";
     const n = nextStop();
     return n ? "Next stop: " + n.title : "Open the hazard map";
   }
@@ -430,7 +489,7 @@
       <section class="panel grow stack mappanel"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div class="row" role="group" aria-label="Map layers" style="gap:6px">${chips}</div>${sourceCard}</div>
         <div class="mapfit">${svg}</div>
       </section>
-      <aside class="panel side stack mapside"><span class="kicker">Map key · tap any hexagon to see what is there</span><div class="legend">${legend}<span><i style="background:#1E2A2F"></i>Border</span>${UI.fault ? '<span><i style="background:#B4461A"></i>Fault line</span>' : ""}</div>
+      <aside class="panel side stack mapside"><span class="kicker">Map key · tap a hex for details</span><div class="legend">${legend}<span><i class="ln" style="background:#1E2A2F"></i>Country border</span>${UI.fault ? '<span><i class="ln" style="background:#B4461A"></i>Fault line</span>' : ""}</div>
         ${UI.fault ? `<p class="small" style="font-size:14px"><b>Fault lines:</b> ${esc(m.faultNote)}</p>` : ""}
         <div class="card"><strong style="font-size:15px;line-height:1.35">${esc(q.q)}</strong><div class="stack" style="gap:6px">${opts}</div>${answered}</div></aside>
     </main>`;
@@ -465,7 +524,7 @@
       : done < 4 ? `<span class="kicker">1. Sensor log · ${done} of 4 tagged</span>${log}<p class="small">Tag all 4 sensors. Then your readings open here.</p>`
       : `<div class="row" style="justify-content:space-between;align-items:center"><span class="kicker">1. Sensors ✓ · now take your readings</span><button type="button" class="linkish" data-act="clue" data-i="0">Review sensors</button></div><div class="readgrid side-form">${readForm(stop, true)}</div>`;
     return `<main class="main plain">
-      <section class="grow stack" style="min-width:0"><h1>${done < 4 ? "Place your sensors" : "Take your readings"}</h1><p class="small" style="font-size:16px">${done < 4 ? "Tap a numbered sensor to inspect it. Read about it, then decide: does it hold the border steady, or add pressure?" : "Use what your sensors found. Rate the border, pick 2 sensors as evidence, and explain."}</p>
+      <section class="grow stack" style="min-width:0"><h1>${done < 4 ? "Place your sensors" : "Take your readings"}</h1><p class="small" style="font-size:16px">${done < 4 ? "Tap a numbered sensor to inspect it. Read about it, then decide: does it hold the border steady, or add pressure?" : "Rate the border and pick 2 sensors as evidence. Explain why in your lab guide."}</p>
         <div class="scenewrap"><div class="scene">${pic(sc.img, "Border scene: " + sc.label)}${hots}${pop}</div></div></section>
       <aside class="side stack sceneside" style="min-width:0">${aside}</aside>
     </main>`;
@@ -498,7 +557,11 @@
     return `<fieldset><legend>${stop.scene ? "2" : "1"}. Surface: how calm or shaky is life near this border?</legend>${surf}</fieldset>
         <fieldset><legend>${stop.scene ? "3" : "2"}. Stored pressure: is stress building underneath?</legend><div class="row" style="gap:6px">${press}</div>${d.pressure && !compact ? `<span class="small">${esc((PRESSURE.find((p) => p.key === d.pressure) || {}).desc)}</span>` : ""}</fieldset>
         ${stop.scene ? `<fieldset><legend>4. Evidence: pick 2 sensors</legend>${ev}</fieldset>` : ""}
-        <fieldset><legend>${stop.scene ? "5" : "3"}. Explain your readings in one sentence</legend><textarea id="because" rows="2" placeholder="Because..." aria-label="Because" data-bind="stops.${stop.id}.because">${esc(d.because)}</textarea></fieldset>`;
+        ${guideNote(stop.num ? "box " + stop.num + "C" : "the Warm-up box", "your readings and the “Because” sentence")}`;
+  }
+  /* Students write on the paper lab guide, so the app points them to the right box instead of asking them to type. */
+  function guideNote(where, what) {
+    return `<div class="guidenote"><span aria-hidden="true">✏️</span><span><b>Lab guide:</b> write ${esc(what)} in ${esc(where)}.</span></div>`;
   }
   function hqPanel(stop) {
     const d = st(stop.id), hq = stop.hq;
@@ -507,7 +570,7 @@
       <span class="small">${esc(hq.note)}</span>
       <span style="font-size:14px">Yours: ${avgSurface(stop).toFixed(0)} · ${esc(d.pressure)}. Disagreeing with HQ is fine if your evidence supports it.</span>
       ${idCard(stop, true)}
-      <label class="small" for="think"><b>Think:</b> ${esc(stop.think)}</label><textarea id="think" rows="2" data-bind="stops.${stop.id}.think">${esc(d.think)}</textarea></div>`;
+      <span class="small"><b>Mission question:</b> ${esc(stop.think)}</span>${guideNote(stop.num ? "the Explain box for Stop " + stop.num : "the Explain box in the Warm-up", "your answer")}</div>`;
   }
 
   /* ---------------------------------------------------------------- COMPARE */
@@ -515,12 +578,11 @@
     const m = S.view.m, ms = matchupStops(m);
     const card = (s) => { const d = st(s.id); return `<div class="card ink"><span class="kicker">${s.num}. ${esc(s.title)}</span>
       <span><b>Surface:</b> ${avgSurface(s).toFixed(0)} · ${scaleLabel(avgSurface(s))}</span><span><b>Pressure:</b> ${esc(d.pressure || "–")}</span>${s.bid ? `<span><b>Boundary ID:</b> ${esc(s.bid.types[0][1])} → ${esc(DISPUTES[s.bid.dispute])}</span>` : ""}
-      <span class="small">${esc(d.because)}</span></div>`; };
+</div>`; };
     return `${top("Compare · " + MATCHUPS[m].title, hubLink)}<main class="main plain"><section class="grow stack"><h1>Compare the matchup</h1>
       <div class="row" style="align-items:stretch">${ms.map((s) => `<div style="flex:1 1 280px">${card(s)}</div>`).join("")}</div>
-      <label for="cmp" style="font-size:17px;font-weight:700;line-height:1.4">${esc(MATCHUPS[m].compare)}</label>
-      <textarea id="cmp" rows="5" data-bind="compare.${m}">${esc(S.compare[m] || "")}</textarea></section></main>
-      <footer class="foot"><button type="button" class="btn" data-act="hub">Route</button><span class="hint">Write at least two sentences</span><button type="button" class="btn primary" data-act="cmpdone">${nextStop() ? "Next stop" : "Open the hazard map"}</button></footer>`;
+      <div class="card ink"><strong style="font-size:18px;line-height:1.4">${esc(MATCHUPS[m].compare)}</strong>${guideNote("the Compare " + m + " box", "your answer, using both stops,")}</div></section></main>
+      <footer class="foot"><button type="button" class="btn" data-act="hub">Route</button><span class="hint">Answer in your lab guide, then go on</span><button type="button" class="btn primary" data-act="cmpdone">${nextStop() ? "Next stop" : "Open the hazard map"}</button></footer>`;
   }
 
   /* ---------------------------------------------------------------- HAZARD */
@@ -532,7 +594,7 @@
     return `${top("Wrap-up · Hazard map", hubLink)}<main class="main plain">
       <section class="grow stack"><h1>Your hazard map</h1><p class="small" style="font-size:16px">Every reading you took, in one place.</p>
         <div class="bars"><span class="kicker">Stop</span><span class="kicker">Surface reading (1 to 5)</span><span class="kicker">Pressure</span>${bars}</div>
-        <div class="card ink"><label for="rule" style="font-weight:700">Your rule for the new continent: “Borders hold best when...”</label><textarea id="rule" rows="2" data-bind="rule">${esc(S.rule)}</textarea></div></section>
+        ${guideNote("the Hazard Map box on page 6", "your ranking and your rule (“Borders hold best when...”)")}</section>
       <aside class="side stack rankcol"><h2>Rank the boundary types</h2><p class="small" style="font-size:15px">Put the most stable at the top and the highest risk at the bottom. Use your readings as evidence.</p>
         <span class="kicker" style="color:var(--blue)">Stable ground</span><div class="stack" style="gap:6px">${rank}</div><span class="kicker acc">High risk</span></aside>
     </main><footer class="foot"><button type="button" class="btn" data-act="hub">Route</button><span class="hint"></span><button type="button" class="btn primary" data-act="survey">Survey the new continent</button></footer>`;
@@ -587,10 +649,11 @@
     return { pairs, pairInfo, states, coast, comps, oilOwners: ownersOf(CONTINENT.oil), riverOwners: ownersOf(river), islandOwners: ownersOf(islands), nearCoast: own[k(13, 5)], neOwner: own[k(11, 1)] };
   }
 
+  const LANG_COL = { 1: "#E8A469", 2: "#B597D6", 3: "#7DB58C", 4: "#D98585" }, REL_COL = { A: "#E3C95A", B: "#7FBDB4" };
   function continentSVG(A, opts) {
+    const langCol = LANG_COL, relCol = REL_COL;
     const g = hexGeom(CC, CR, 26), own = S.sv.own, L = UI.svLayer;
     const terrFill = { L: "#EFE6CF", M: "#C9B99A", D: "#E8D9AE", R: "#EFE6CF", I: "#EFE6CF", ".": "#CFE0EE" };
-    const langCol = { 1: "#7FA7C9", 2: "#E3B28A", 3: "#9CC9A6", 4: "#C4A6D6" }, relCol = { A: "#E8D27C", B: "#9AD0CF" };
     let seaOwner = {};
     if (L.sea) {
       const dist = {}, q = [];
@@ -613,12 +676,11 @@
         const d = seaOwner.dist[k(c, r)], op = d === 1 ? 0.5 : d === 2 ? 0.32 : 0.14;
         overlay = `<polygon points="${pts(g.corners(x, y))}" fill="${STATE_COLORS[seaOwner.owner[k(c, r)]]}" fill-opacity="${op}" pointer-events="none"/>`;
       }
-      hexes += `<polygon class="hex" points="${pts(g.corners(x, y))}" fill="${fill}" data-k="${k(c, r)}"/>${overlay}`;
+      hexes += `<polygon class="hex" points="${pts(g.corners(x, y))}" fill="${fill}" ${t === "." ? `style="stroke:${fill}"` : ""} data-k="${k(c, r)}"/>${overlay}`;
       const ic = (name, sz) => `<image href="img/${name}.webp" x="${(x - sz / 2).toFixed(1)}" y="${(y - sz / 2).toFixed(1)}" width="${sz}" height="${sz}" pointer-events="none"/>`;
       if (t === "M") marks += ic("icon_mountain", 30);
       if (t === "D") marks += ic("icon_desert", 26);
       if (t === "I") marks += ic("icon_island", 26);
-      if (t === "R") marks += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#2563A8" fill-opacity=".75" pointer-events="none"/>`;
       if (L.res) {
         if (has(CONTINENT.oil, c, r)) marks += ic("icon_oil", 30);
         if (has(CONTINENT.water, c, r)) marks += ic("icon_spring", 30);
@@ -626,6 +688,12 @@
         if (has(CONTINENT.pocket, c, r)) marks += ic("icon_town", 30);
       }
     }
+    /* The river: one blue line from the spring down through its hexes and out to the sea. */
+    const rv = []; for (let r = 0; r < CR; r++) for (let c = 0; c < CC; c++) if (CT[r][c] === "R") rv.push(g.center(c, r));
+    rv.sort((p, q) => p[1] - q[1]);
+    if (rv.length) { const [lx, ly] = rv[rv.length - 1], [px, py] = rv.length > 1 ? rv[rv.length - 2] : [lx, ly - 1]; rv.push([lx + (lx - px) * 1.1, ly + (ly - py) * 1.1]); }
+    let river = rv.length ? `<polyline points="${rv.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" ")}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" stroke-opacity=".7"/><polyline points="${rv.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" ")}" fill="none" stroke-linejoin="round"/>` : "";
+    river = `<g stroke="#2563A8" stroke-width="7" stroke-linecap="round" pointer-events="none">${river}</g>`;
     if (A) Object.keys(A.pairs).forEach((pk) => A.pairs[pk].forEach(([a, b]) => { const e = sharedEdge(g, a, b); edges += line(e, "", 'stroke="#1E2A2F" stroke-width="4" stroke-linecap="round" pointer-events="none"'); if (S.sv.sel === pk) sel += line(e, "", 'stroke="#B4461A" stroke-width="8" stroke-linecap="round" pointer-events="none"'); }));
     let extra = "";
     if (!L.lang && !L.rel) {
@@ -636,7 +704,16 @@
     }
     if (L.old) { const x = g.center(CONTINENT.oldLine, 0)[0]; extra += `<line x1="${x.toFixed(1)}" y1="20" x2="${x.toFixed(1)}" y2="${(g.H - 20).toFixed(1)}" stroke="#5A4A2E" stroke-width="3" stroke-dasharray="10 8" pointer-events="none"/>`; }
     if (L.out) extra += `<text x="${(g.W / 2).toFixed(0)}" y="16" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#1E2A2F">▲ Northern power</text><text x="${(g.W - 8).toFixed(0)}" y="${(g.H / 2).toFixed(0)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" fill="#1E2A2F" transform="rotate(90 ${(g.W - 8).toFixed(0)} ${(g.H / 2).toFixed(0)})">Eastern power ▶</text>`;
-    return `<div class="mapbox"><svg id="cmap" viewBox="0 0 ${g.W.toFixed(0)} ${g.H.toFixed(0)}" role="img" aria-label="Hex map of the new continent">${hexes}${marks}${edges}${sel}${extra}</svg></div>`;
+    /* Name the language or religion groups right on the map. */
+    if (L.lang || L.rel) {
+      const fn = L.lang ? CONTINENT.lang : CONTINENT.rel, names = L.lang ? CONTINENT.langNames : CONTINENT.relNames, grp = {};
+      landHexes.forEach(([c, r]) => { if (CT[r][c] === "I") return; const v = fn(c, r); (grp[v] = grp[v] || []).push([c, r]); });
+      Object.keys(grp).forEach((v) => { const set = new Set(grp[v].map(([c, r]) => k(c, r)));
+        const p = placeLabel(g, grp[v], (a, b) => set.has(k(a, b)));
+        extra += mapText(g, p.x, p.y + 18, names[v], { size: 16 }); });
+    }
+    if (L.old) { const x = g.center(CONTINENT.oldLine, 0)[0]; extra += mapText(g, x, g.H - 12, "Old colonial line", { size: 14 }); }
+    return `<div class="mapbox"><svg id="cmap" viewBox="0 0 ${g.W.toFixed(0)} ${g.H.toFixed(0)}" role="img" aria-label="Hex map of the new continent">${hexes}${river}${marks}${edges}${sel}${extra}</svg></div>`;
   }
 
   /* ---------------------------------------------------------------- SURVEY */
@@ -662,7 +739,11 @@
     const nav = `<nav class="steps">${tabs.map(([t, n]) => `<button type="button" class="${t === tab ? "on" : ""}" data-act="svtab" data-t="${t}" ${gate[t] ? "" : "disabled"}>${n}</button>`).join("")}</nav>`;
     const layerChk = (key, label) => `<button type="button" class="chip sm ${UI.svLayer[key] ? "on" : ""}" aria-pressed="${!!UI.svLayer[key]}" data-act="svlayer" data-k="${key}">${label}</button>`;
     const layers = `<div class="layerrow"><span class="kicker">Map layers</span><div class="row" style="gap:6px">${layerChk("lang", "Language")}${layerChk("rel", "Religion")}${layerChk("res", "Resources")}${layerChk("old", "Old colonial line")}${layerChk("out", "Outside powers")}${layerChk("sea", "Sea zones")}</div></div>`;
-    const iconkey = `<div class="iconkey">${[["icon_oil", "Oil"], ["icon_spring", "Fresh water"], ["icon_mine", "Gold and copper"], ["icon_town", "Minority town"], ["icon_mountain", "Mountains"], ["icon_desert", "Desert"], ["icon_island", "Islands"]].map(([f, l]) => `<span><img src="img/${f}.webp" alt="" width="24" height="24">${l}</span>`).join("")}<span><i class="riverdot"></i>River</span></div>`;
+    const iconkey = `<div class="iconkey">${[["icon_oil", "Oil"], ["icon_spring", "Fresh water"], ["icon_mine", "Gold and copper"], ["icon_town", "Minority town"], ["icon_mountain", "Mountains"], ["icon_desert", "Desert"], ["icon_island", "Islands"]].map(([f, l]) => `<span><img src="img/${f}.webp" alt="" width="24" height="24">${l}</span>`).join("")}<span><i class="riverline"></i>River</span></div>`;
+    const layerKey = (UI.svLayer.lang ? Object.keys(CONTINENT.langNames).map((v) => `<span><i class="sw" style="background:${LANG_COL[v]}"></i>${esc(CONTINENT.langNames[v])}</span>`).join("") : "")
+      + (UI.svLayer.rel ? Object.keys(CONTINENT.relNames).map((v) => `<span><i class="sw" style="background:${REL_COL[v]}"></i>${esc(CONTINENT.relNames[v])}</span>`).join("") : "")
+      + (UI.svLayer.old ? `<span><i class="dash"></i>Old colonial line</span>` : "")
+      + ((UI.svLayer.lang || UI.svLayer.rel) ? `<span><i class="sw dotsw"></i>Dot = the state that owns the hex</span>` : "");
     let left = "", right = "", hint = "", next = "";
     if (tab === "draw") {
       left = `<div class="tools"><span class="kicker">How many states?</span><div class="row">${[4, 5].map((n) => `<button type="button" class="chip ${sv.n === n ? "on" : ""}" data-act="svn" data-n="${n}">${n}</button>`).join("")}</div>
@@ -711,7 +792,7 @@
       if (!UI.svLayer.sea) { UI.svLayer.sea = true; return survey(); }
     }
     return `${top("Build · Survey the new continent", hubLink)}<div class="stepbar">${nav}</div><main class="main plain">${tab === "draw" ? left : ""}
-      <section class="grow stack mapcol" style="flex:999 1 480px"><div class="mapfit">${continentSVG(A)}</div>${tab !== "draw" ? layers : ""}${tab === "sea" ? `<div class="small zonekey"><b>Sea zones (UN law of the sea):</b> darkest blue = territorial sea, to 12 nautical miles, full control. Next = contiguous zone, to 24, can stop smugglers. Lightest = EEZ, to 200, only that state fishes or drills. Past that = high seas, open to all.</div>` : iconkey}</section>
+      <section class="grow stack mapcol" style="flex:999 1 480px"><div class="mapfit">${continentSVG(A)}</div>${tab !== "draw" ? layers : ""}${tab === "sea" ? `<div class="small zonekey"><b>Sea zones (UN law of the sea):</b> darkest blue = territorial sea, to 12 nautical miles, full control. Next = contiguous zone, to 24, can stop smugglers. Lightest = EEZ, to 200, only that state fishes or drills. Past that = high seas, open to all.</div>` : iconkey}${layerKey ? `<div class="iconkey layerkey">${layerKey}</div>` : ""}</section>
       <aside class="side stack" style="flex:0 1 ${tab === "label" ? 470 : 420}px">${right}</aside></main>
       <footer class="foot"><button type="button" class="btn" data-act="hazard">Hazard map</button><span class="hint">${hint}</span>${next}</footer>`;
   }
@@ -759,7 +840,7 @@
     return `${top("Build · Aftershocks", hubLink)}<div class="timeline">${tl}</div><main class="main plain">
       <section class="stack" style="flex:1 1 380px;min-width:0">${left}</section>
       <section class="grow stack"><h2>What happened to your borders?</h2><div class="ctable"><span class="kicker">Line</span><span class="kicker">Predicted</span><span class="kicker">Now</span><span class="kicker whycol">Why</span>${rows}</div>
-        ${done ? `<div class="card ink"><label for="note" style="font-weight:700">Field note: which border would you redraw, and which stop taught you why?</label><textarea id="note" rows="3" data-bind="af.note">${esc(af.note)}</textarea></div>` : ""}</section></main>
+        ${guideNote("the Aftershocks log on page 6", "what happened on each card, which border shook, and why")}</section></main>
       <footer class="foot"><button type="button" class="btn" data-act="survey">View map</button><span class="hint"></span>
       ${done ? `<button type="button" class="btn primary" data-act="exit">Exit FRQ</button>` : `<button type="button" class="btn primary" data-act="draw">Draw ${af.i ? "next" : "the first"} card</button>`}</footer>`;
   }
@@ -767,47 +848,38 @@
   /* ---------------------------------------------------------------- EXIT + REPORT */
   function exitScreen() {
     const A = analyze(), f = S.frq, pks = Object.keys(A.pairs);
-    const opts = pks.map((pk) => `<option value="${pk}" ${f.pair === pk ? "selected" : ""}>${esc(pairName(pk))}${S.sv.borders[pk] && S.sv.borders[pk].type ? " (" + esc(S.sv.borders[pk].type) + ")" : ""}</option>`).join("");
-    const fld = (key, label, rows) => `<label class="stack" style="gap:4px"><span style="font-weight:700">${label}</span><textarea rows="${rows || 2}" data-bind="frq.${key}">${esc(f[key])}</textarea></label>`;
+    const opts = pks.map((pk) => `<option value="${pk}" ${f.pair === pk ? "selected" : ""}>${esc(pairName(pk))}</option>`).join("");
+    const b = f.pair ? S.sv.borders[f.pair] || {} : null, info = f.pair ? A.pairInfo[f.pair] : null;
+    const facts = b ? `<div class="card"><strong>${esc(pairName(f.pair))}: your facts</strong>
+      <span><b>How it was made:</b> ${esc(b.type || "–")}</span><span><b>Who can cross:</b> ${esc(b.func || "–")}</span><span><b>How far marked:</b> ${esc(b.status || "–")}</span>
+      <span><b>Predicted:</b> ${S.sv.pred[f.pair] || "–"} &nbsp; <b>After 50 years:</b> ${S.af ? S.af.cur[f.pair] || "–" : "–"}</span>
+      ${info ? `<span class="small">${[info.oil && "Splits the oil field", info.river && "Crosses the river", info.splitsLang.length && "Splits " + info.splitsLang.join(" and "), info.mountain && "Runs through mountains"].filter(Boolean).map(esc).join(" · ") || "Does not split a group, river, or resource"}</span>` : ""}</div>` : "";
+    const frame = [["Although", "the best point for the other side"], ["I chose this type of border:", "name the boundary type"], ["because", "evidence from ONE stop"], ["and because", "evidence from a DIFFERENT stop"]]
+      .map(([a, h]) => `<li><b>${esc(a)}</b> <span class="small">(${esc(h)})</span></li>`).join("");
     return `${top("Exit FRQ", hubLink)}<main class="main plain"><section class="grow stack exitform"><h1>Defend one border</h1>
-      <p style="font-size:17px">Pick one border you drew. Fill in the sentence frame to explain why you chose its type. Back it up with two different stops.</p>
+      <p style="font-size:17px">Pick one border you drew. Use the facts below to fill in the sentence frame. Back it up with two different stops.</p>
       <label class="stack" style="gap:4px"><span style="font-weight:700">Border</span><select data-bind="frq.pair"><option value="">Choose a border</option>${opts}</select></label>
-      ${fld("although", "Although... (the best point for the other side)")}${fld("claim", "...I chose this type of border...")}${fld("because1", "...because... (evidence from one stop)")}${fld("because2", "...and because... (evidence from a different stop)")}
-      </section><aside class="side stack">${frqCheck()}
+      ${facts}
+      <div class="card ink"><strong>The sentence frame</strong><ol class="frame">${frame}</ol>${guideNote("the Exit FRQ box on page 6", "your FRQ")}</div>
+      </section><aside class="side stack"><div class="card ink"><strong>Before you hand it in, check:</strong>
+        ${["Your claim names a boundary type (like geometric or physical consequent)", "“Although” gives a real point for the other side", "Your evidence names two different stops", "Each “because” is a full sentence"].map((c) => `<span class="task"><i aria-hidden="true"></i>${esc(c)}</span>`).join("")}</div>
       <div class="card"><strong>Example (on a different topic)</strong><span style="font-size:15px">Although summer break gives students time to rest, schools should make it shorter, because students forget less and teachers spend less time reviewing.</span></div></aside></main>
       <footer class="foot"><button type="button" class="btn" data-act="after">Aftershocks</button><span class="hint"></span><button type="button" class="btn primary" data-act="report">See the report</button></footer>`;
   }
-  function frqCheck() {
-    const f = S.frq, all = [f.claim, f.because1, f.because2].join(" ").toLowerCase();
-    const typeWords = ["antecedent", "subsequent", "superimposed", "consequent", "geometric", "physical", "cultural", "open", "controlled", "militarized", "demarcated", "delimited", "defined"];
-    const stopHits = STOPS.filter((s) => [s.short, s.title].concat(s.short.split(" ")).some((w) => w.length > 4 && all.includes(w.toLowerCase()))).length;
-    const checks = [
-      ["You chose a border", !!f.pair],
-      ["Your claim names a boundary type (like geometric or physical consequent)", typeWords.some((w) => f.claim.toLowerCase().includes(w))],
-      ["You gave a real point for the other side in “Although”", f.although.trim().length >= 15],
-      ["Your evidence names at least two different stops", stopHits >= 2],
-      ["Each “because” is a full sentence", f.because1.trim().length >= 25 && f.because2.trim().length >= 25]
-    ];
-    return `<div class="card ink" id="frqcheck"><strong>Self-check</strong>${checks.map((c) => `<span class="task ${c[1] ? "done" : ""}"><i aria-hidden="true">${c[1] ? "✓" : ""}</i>${esc(c[0])}</span>`).join("")}</div>`;
-  }
   function reportScreen() {
     const A = analyze(), names = S.names.filter((x) => x.trim()).join(" + ") || "[names]";
-    const stopRows = STOPS.map((s) => { const d = st(s.id); return `<tr><td>${s.num ? s.num + ". " : ""}${esc(s.title)}</td><td>${avgSurface(s) ? avgSurface(s).toFixed(0) : "–"}</td><td>${esc(d.pressure || "–")}</td><td>${s.bid ? esc(DISPUTES[s.bid.dispute]) : "–"}</td><td>${esc(d.because)}</td></tr>`; }).join("");
-    const cmp = ["A", "B", "C", "D"].map((m) => `<tr><td>${esc(MATCHUPS[m].title)}</td><td>${esc(S.compare[m] || "")}</td></tr>`).join("");
+    const stopRows = STOPS.map((s) => { const d = st(s.id); return `<tr><td>${s.num ? s.num + ". " : ""}${esc(s.title)}</td><td>${avgSurface(s) ? avgSurface(s).toFixed(0) : "–"}</td><td>${esc(d.pressure || "–")}</td><td>${s.bid ? esc(DISPUTES[s.bid.dispute]) : "–"}</td></tr>`; }).join("");
     const bRows = Object.keys(A.pairs).map((pk) => { const b = S.sv.borders[pk] || {}; return `<tr><td>${esc(pairName(pk))}</td><td>${esc(b.type || "")}</td><td>${esc(b.func || "")}</td><td>${esc(b.status || "")}</td><td>${S.sv.pred[pk] || ""}</td><td>${S.af ? S.af.cur[pk] || "" : ""}</td></tr>`; }).join("");
-    const f = S.frq;
     return `${top("Report", hubLink)}<main class="main plain report"><section class="grow stack">
       <div class="row noprint"><button type="button" class="btn primary" data-act="print">Print or save as PDF</button>
-      <button type="button" class="btn" data-act="reset">${UI.confirmReset ? "Tap again to erase all work" : "Start over"}</button></div>
+      <button type="button" class="btn" data-act="resetask">Start over</button></div>
       <h1>Fault Lines report: ${esc(names)}</h1>
-      <h2>Stop readings</h2><table><tr><th>Stop</th><th>Surface</th><th>Pressure</th><th>Source</th><th>Because</th></tr>${stopRows}</table>
-      <h2>Matchup comparisons</h2><table>${cmp}</table>
-      <h2>Rule for the new continent</h2><p>${esc(S.rule)}</p>
+      <h2>Stop readings</h2><table><tr><th>Stop</th><th>Surface</th><th>Pressure</th><th>Dispute</th></tr>${stopRows}</table>
+      <h2>Hazard ranking (most stable first)</h2><p>${S.rank.map(esc).join(" · ")}</p>
       <h2>The new continent</h2><table><tr><th>Border</th><th>Type</th><th>Crossing</th><th>Marking</th><th>Predicted</th><th>After 50 years</th></tr>${bRows}</table>
       <p><b>Treaties:</b> ${esc(S.sv.deals.map((d) => (AGREEMENTS.find((a) => a.key === d) || {}).label).join("; ") || "none")}</p>
       <p><b>Aftershocks drawn:</b> ${S.af ? S.af.log.map((l) => esc(AFTERSHOCKS[l.n - 1].title)).join("; ") : "none yet"}</p>
-      <p><b>Field note:</b> ${S.af ? esc(S.af.note) : ""}</p>
-      <h2>Exit FRQ</h2><p><b>Border:</b> ${esc(f.pair ? pairName(f.pair) : "")}</p><p>Although ${esc(f.although)} ${esc(f.claim)} because ${esc(f.because1)} and because ${esc(f.because2)}</p>
+      <p class="small">Written answers (Because sentences, compares, your rule, and the exit FRQ) are in your lab guide.</p>
     </section></main>`;
   }
 
@@ -835,15 +907,6 @@
   document.addEventListener("input", (e) => {
     const b = e.target.getAttribute("data-bind"); if (!b || e.target.tagName === "SELECT") return;
     setPath(b, e.target.value); save();
-    if (/\.because$/.test(b) && S.view.s === "stop") {
-      const stop = STOP_BY_ID[S.view.id], btn = document.querySelector('[data-act="log"]');
-      if (btn) btn.disabled = !(readOk(stop) || UNLOCK);
-      const tk = document.getElementById("task-because"), ok = S.stops[stop.id].because.trim().length >= 15;
-      if (tk) { tk.classList.toggle("done", ok); tk.querySelector("i").textContent = ok ? "✓" : ""; }
-      const left = tasks(stop, "read").filter((t) => !t[1]).length, hint = document.querySelector(".foot .hint");
-      if (hint) { hint.textContent = left ? `${left} task${left > 1 ? "s" : ""} left` : "All tasks done. Go on!"; hint.classList.toggle("ready", !left); }
-    }
-    if (/^frq\./.test(b)) { const box = document.getElementById("frqcheck"); if (box) box.outerHTML = frqCheck(); }
     if (/^sv\.names\./.test(b)) {
       const i = b.split(".")[2];
       document.querySelectorAll('[data-sname="' + i + '"]').forEach((el) => (el.textContent = sName(+i)));
@@ -894,11 +957,11 @@
       case "log": d.done = true; UI.showHQ = true; break;
       case "afterlog": {
         const ms = matchupStops(stop.matchup);
-        if (MATCHUPS[stop.matchup].compare && ms.every((s) => isDone(s.id)) && !(S.compare[stop.matchup] || "").trim()) { go({ s: "compare", m: stop.matchup }); return; }
+        if (MATCHUPS[stop.matchup].compare && ms.every((s) => isDone(s.id)) && !S.compare[stop.matchup]) { go({ s: "compare", m: stop.matchup }); return; }
         const n = nextStop(); if (n) { go({ s: "stop", id: n.id, step: n.steps[0] }); return; } go({ s: "hazard" }); return;
       }
       case "compare": go({ s: "compare", m: t.getAttribute("data-m") }); return;
-      case "cmpdone": { const n = nextStop(); if (n) go({ s: "stop", id: n.id, step: n.steps[0] }); else go({ s: "hazard" }); return; }
+      case "cmpdone": { S.compare[S.view.m] = "done"; save(); const n = nextStop(); if (n) go({ s: "stop", id: n.id, step: n.steps[0] }); else go({ s: "hazard" }); return; }
       case "hazard": go({ s: "hazard" }); return;
       case "rank": { const dd = +t.getAttribute("data-d"), j = i + dd; const r = S.rank; [r[i], r[j]] = [r[j], r[i]]; break; }
       case "survey": go({ s: "survey" }); return;
@@ -921,9 +984,15 @@
       case "after": go({ s: "after" }); return;
       case "draw": drawCard(); break;
       case "exit": go({ s: "exit" }); return;
-      case "report": UI.confirmReset = false; go({ s: "report" }); return;
+      case "report": go({ s: "report" }); return;
       case "print": window.print(); return;
-      case "reset": if (!UI.confirmReset) { UI.confirmReset = true; break; } S = fresh(); UI.confirmReset = false; save(); go({ s: "hub" }); return;
+      case "resetask": UI.confirmReset = true; break;
+      case "resetno": UI.confirmReset = false; break;
+      case "reset": {
+        try { Object.keys(localStorage).filter((k) => k.startsWith("faultlines")).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage off */ }
+        S = fresh(); UI = Object.assign(UI, { confirmReset: false, help: false, clue: null, showHQ: false, hex: null, term: null, layer: 0, fault: false, svTab: "draw", tut: 0 });
+        save(); go({ s: "hub" }); return;
+      }
       default: return;
     }
     save(); const y = window.scrollY; render(); window.scrollTo(0, y);
@@ -956,6 +1025,7 @@
 
   window.addEventListener("resize", () => placeCoach());
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && UI.src) { UI.src = false; render(); return; }
+    if (e.key === "Escape" && UI.confirmReset) { UI.confirmReset = false; render(); return; }
     if (e.key === "Escape" && (UI.help || UI.tut != null)) { if (UI.tut != null) S.tutSeen = true; UI.help = false; UI.tut = null; save(); render(); } });
   if (S.view.s === "stop" && !STOP_BY_ID[S.view.id]) S.view = { s: "hub" };
   render();
