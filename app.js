@@ -467,8 +467,9 @@
     const chips = m.layers.map((l, i) => `<button type="button" class="chip ${i === UI.layer ? "on" : ""}" aria-pressed="${i === UI.layer}" data-act="layer" data-i="${i}">${esc(l.name)}${d.layers.includes(l.key) ? " ✓" : ""}</button>`).join("")
       + `<button type="button" class="chip fault ${UI.fault ? "on" : ""}" aria-pressed="${UI.fault}" data-act="fault">Fault lines</button>`;
     const src = stop.source;
-    const sourceCard = `<button type="button" class="btn sm srcbtn" data-act="srcopen" title="${esc(src.title)}">📜 Read the source</button>`
-      + (UI.src ? `<div class="overlay"><div class="helpcard" role="dialog" aria-modal="true" aria-labelledby="srctitle" data-stop>
+    const sourceCard = `<button type="button" class="btn sm srcbtn" data-act="srcopen" title="${esc(src.title)}">📜 Read the source</button>`;
+    /* The source pop-up sits outside the panels so nothing on the page can cover it. */
+    const sourcePop = (UI.src ? `<div class="overlay"><div class="helpcard" role="dialog" aria-modal="true" aria-labelledby="srctitle" data-stop>
         <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="srctitle">${esc(src.title)}</h2><button type="button" class="btn" data-act="srcopen">Close</button></div>
         <div class="srcbody"><div class="art">${pic(src.img, "Source document")}</div><div class="stack"><p style="font-size:17px">${esc(src.excerpt)}</p>
         <span><b>Who made it:</b> ${esc(src.who)}</span><span><b>When:</b> ${esc(src.when)}</span><span><b>Why:</b> ${esc(src.why)}</span></div></div></div></div>` : "");
@@ -492,7 +493,7 @@
       <aside class="panel side stack mapside"><span class="kicker">Map key · tap a hex for details</span><div class="legend">${legend}<span><i class="ln" style="background:#1E2A2F"></i>Country border</span>${UI.fault ? '<span><i class="ln" style="background:#B4461A"></i>Fault line</span>' : ""}</div>
         ${UI.fault ? `<p class="small" style="font-size:14px"><b>Fault lines:</b> ${esc(m.faultNote)}</p>` : ""}
         <div class="card"><strong style="font-size:15px;line-height:1.35">${esc(q.q)}</strong><div class="stack" style="gap:6px">${opts}</div>${answered}</div></aside>
-    </main>`;
+    </main>${sourcePop}`;
   }
   function sceneStep(stop) {
     const d = st(stop.id), sc = stop.scene, cur = UI.clue;
